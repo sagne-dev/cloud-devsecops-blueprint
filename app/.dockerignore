@@ -1,0 +1,9 @@
+# Allowlist: ignore everything, then add only what the build needs.
+# New files, including secrets, stay out of the image unless listed here.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src
+!migrations
