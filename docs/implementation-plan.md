@@ -1,0 +1,103 @@
+# Implementation Plan
+
+Implement in small phases. Do not skip validation or provision cloud resources without approval. The project follows the zero-dollar plan in ADR-006.
+
+## Phase 0 — Repository discovery and design
+
+- Inspect existing files, Git status, branches, and conventions.
+- Confirm account, region, domain availability, budget, and target branch names.
+- Finalize architecture and file structure.
+- Record assumptions and decisions in ADRs.
+
+**Exit criteria:** architecture and plan reviewed; no cloud resources created.
+
+## Phase 1 — Sample application
+
+- Create TypeScript + Express API.
+- Organize config, routes, controllers, services, repositories, middleware, database, and utilities.
+- Add `/health` and `/ready`.
+- Add configuration validation and structured logging.
+- Add unit and integration tests.
+- Add lint, format, and typecheck scripts.
+
+**Exit criteria:** app runs and tests locally.
+
+**Status:** Complete, locally tested 2026-12-26. Evidence is in `docs/testing-strategy.md`.
+
+## Phase 2 — Docker
+
+- Add multi-stage Dockerfile.
+- Use a non-root runtime user.
+- Add `.dockerignore`.
+- Add container health check where appropriate.
+- Build and run locally.
+- Document image size and runtime behavior.
+
+**Exit criteria:** container builds and health endpoint works.
+
+## Phase 3 — CI security gates
+
+- Add GitHub Actions pull-request workflow.
+- Run install from lockfile, lint, typecheck, tests, and build.
+- Add Gitleaks.
+- Add Semgrep or an equivalent SAST check.
+- Add dependency vulnerability scanning.
+- Add Trivy image scan.
+- Define severity thresholds and documented exceptions.
+
+**Exit criteria:** intentionally failing test or scan causes CI failure; no cloud deployment yet.
+
+## Phase 4 — Terraform foundation
+
+- Create bootstrap documentation and isolated remote state.
+
+Delivered in four reviewable parts:
+
+- **4a Foundation:** state bootstrap, VPC and subnets, security groups.
+- **4b Data:** ECR, RDS in private subnets, Secrets Manager, and a limited database user for the application.
+- **4c Compute:** ECS cluster/task/service with deployment rollback, ALB, CloudWatch logs.
+- **4d Environments:** staging and production roots with separate state/configuration.
+
+**Exit criteria:** `terraform fmt -check`, `terraform validate`, and reviewed plan pass. Apply only after approval.
+
+## Phase 5 — OIDC and deployment
+
+- Configure GitHub OIDC provider and restricted IAM role.
+- Scope trust to exact repository and staging branch/environment.
+- Scope permissions to required ECR/ECS operations.
+- Build and push immutable image tags.
+- Deploy staging and wait for service stability.
+- Add health verification and failure reporting.
+- Add production protected environment and approval gate.
+
+**Exit criteria:** staging deployment verified; production remains approval-gated.
+
+## Phase 6 — Operations and resilience
+
+- Configure log retention.
+- Add useful CloudWatch metrics and alarms.
+- Document backup/restore and incident runbooks.
+- Test application rollback in staging.
+- Document database migration compatibility.
+
+**Exit criteria:** operational procedures tested or clearly marked untested.
+
+## Phase 7 — Optional advanced capabilities
+
+- Cloudflare DNS/WAF/rate limiting.
+- Pull-request preview environments with automatic cleanup.
+- Cost reporting and budget alerts.
+- Policy-as-code checks.
+- Software bill of materials (SBOM) and image provenance/attestation.
+
+Each advanced feature must have tests, documentation, and a cost/security review.
+
+## Phase 8 — Portfolio quality
+
+- Final architecture diagrams.
+- Setup and teardown guides.
+- Screenshots and sanitized workflow logs.
+- Demo video script.
+- ADRs and cost estimate.
+- Known limitations and future work.
+- Verify every README claim against actual implementation.

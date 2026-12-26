@@ -1,0 +1,176 @@
+# Cloud Infrastructure & DevSecOps Blueprint
+
+A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
+
+> **Status:** Early development. The sample API runs locally. There is no container image, CI pipeline or AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
+
+| Feature | Status |
+|---|---|
+| Sample API, migrations and tests | Implemented and locally tested |
+| Docker image | Planned |
+| CI and security scans | Planned |
+| Terraform infrastructure | Planned |
+| Staging deployment | Planned |
+| Production deployment | Planned; will be written but not deployed (ADR-006) |
+
+## Goals
+
+- Provision repeatable AWS infrastructure with Terraform.
+- Package a sample TypeScript API with Docker.
+- Run CI checks and security scans on pull requests.
+- Authenticate GitHub Actions to AWS using OIDC and short-lived credentials.
+- Deploy to ECS Fargate using a controlled release workflow.
+- Store application secrets outside source control.
+- Collect logs, metrics, and basic operational alerts.
+- Document costs, architecture decisions, recovery, and teardown.
+
+## Target architecture
+
+```mermaid
+flowchart TD
+  Dev[Developer] --> PR[GitHub Pull Request]
+  PR --> CI[GitHub Actions CI]
+  CI --> Checks[Lint, tests, typecheck, SAST, secret scan, image scan]
+  Checks -->|Pass and approved| OIDC[GitHub OIDC]
+  OIDC --> IAM[AWS IAM role with scoped trust]
+  IAM --> ECR[Amazon ECR]
+  ECR --> ECS[ECS Fargate service]
+  CF[Cloudflare DNS / WAF] --> ALB[Application Load Balancer + HTTPS]
+  ALB --> ECS
+  ECS --> RDS[(RDS PostgreSQL)]
+  ECS --> SM[AWS Secrets Manager]
+  ECS --> CW[CloudWatch logs and metrics]
+  TF[Terraform] --> VPC[VPC and networking]
+  TF --> ALB
+  TF --> ECS
+  TF --> RDS
+  TF --> ECR
+  TF --> SM
+  TF --> CW
+```
+
+## Repository layout
+
+This is the target layout. Folders for later phases do not exist yet.
+
+```text
+.
+├── .github/
+│   └── workflows/
+├── app/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── database/
+│   │   └── utils/
+│   ├── migrations/
+│   ├── tests/
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   └── package.json
+├── terraform/
+│   ├── bootstrap/
+│   ├── modules/
+│   │   ├── networking/
+│   │   ├── security/
+│   │   ├── registry/
+│   │   ├── database/
+│   │   ├── compute/
+│   │   ├── load-balancer/
+│   │   ├── observability/
+│   │   └── github-oidc/
+│   └── environments/
+│       ├── staging/
+│       └── production/
+├── scripts/
+├── docs/
+│   ├── architecture.md
+│   ├── implementation-plan.md
+│   ├── requirements.md
+│   ├── security.md
+│   ├── testing-strategy.md
+│   ├── operations-runbook.md
+│   ├── cost-management.md
+│   └── adr/
+├── .gitattributes
+├── .gitignore
+├── .gitleaks.toml
+├── .trivyignore
+├── compose.yaml
+├── CLAUDE.md
+└── README.md
+```
+
+## Run locally
+
+You need Node.js 24 and Docker Desktop. Commands are for PowerShell, starting in the repository root.
+
+Start PostgreSQL on `127.0.0.1:5433` and wait until it is healthy:
+
+```powershell
+docker compose up -d --wait
+```
+
+Install the exact locked dependencies, create your local settings, and apply the database migrations:
+
+```powershell
+cd app
+npm ci
+Copy-Item .env.example .env
+npm run migrate:dev
+```
+
+Start the API. It restarts when you change a file:
+
+```powershell
+npm run dev
+```
+
+In a second terminal, try it:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/ready
+Invoke-RestMethod http://localhost:3001/notes -Method Post -ContentType application/json -Body '{"title":"First note"}'
+Invoke-RestMethod http://localhost:3001/notes
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | The process is running. Does not check the database |
+| `GET /ready` | The API can reach PostgreSQL; returns 503 if not |
+| `POST /notes` | Create a note: `title` (1–200 characters), optional `body` |
+| `GET /notes?limit=20&offset=0` | List notes, newest first |
+| `GET /notes/:id` | Fetch one note |
+
+### Checks
+
+Run these from `app/`:
+
+| Command | Checks |
+|---|---|
+| `npm run format:check` | Formatting (`npm run format` fixes it) |
+| `npm run lint` | Code quality and unsafe TypeScript |
+| `npm run typecheck` | Types |
+| `npm run test:unit` | Logic and HTTP behavior, without a database |
+| `npm run test:integration` | API against real PostgreSQL. Recreates the separate `app_test` database |
+| `npm run build` | Compiles to `dist/` |
+
+Stop the database with `docker compose down`. Adding `-v` also **permanently deletes** its data.
+
+## Next steps
+
+Follow `docs/implementation-plan.md` one phase at a time. The project is designed for a zero-dollar budget; read `docs/adr/ADR-006-zero-cost-staging.md` before opening an AWS account.
+
+## Safety and cost
+
+- Never commit credentials, state files, `.env` files, private keys, or Terraform plan files.
+- Do not use AWS root credentials in automation.
+- Do not run `terraform apply`, destroy resources, or create billable resources without explicit human approval.
+- Use least-privilege IAM and short-lived OIDC credentials.
+- Configure billing alerts and resource tagging before provisioning.
+- Use `terraform plan` and review its output before every apply.
+- A successful CI pipeline does not by itself prove that a system is secure or production-ready.

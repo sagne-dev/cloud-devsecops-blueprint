@@ -1,0 +1,138 @@
+# System Architecture
+
+## 1. Purpose
+
+Provide a reusable, documented path for deploying a containerized TypeScript API to AWS with repeatable infrastructure, secure CI/CD, and basic observability.
+
+This is a reference blueprint, not a claim that every deployment is automatically production-ready.
+
+## 2. Main components
+
+| Component | Responsibility |
+|---|---|
+| Sample API | Demonstrates a deployable service and health endpoints |
+| Docker | Packages runtime and application dependencies |
+| GitHub Actions | Runs quality/security checks and controlled deployments |
+| Terraform | Declares and provisions infrastructure |
+| AWS IAM + OIDC | Grants GitHub Actions temporary, scoped AWS credentials |
+| ECR | Stores immutable application images |
+| ECS Fargate | Runs the application containers |
+| ALB | Routes inbound HTTP(S) traffic and performs health checks |
+| RDS PostgreSQL | Managed relational database |
+| Secrets Manager | Stores runtime secrets |
+| CloudWatch | Centralized logs, metrics, and alarms |
+| Cloudflare | Optional DNS and edge protection |
+
+## 3. Request flow
+
+1. A user resolves the application hostname through DNS.
+2. Cloudflare may proxy the request if configured.
+3. The Application Load Balancer accepts HTTPS traffic.
+4. The ALB forwards requests to healthy ECS tasks.
+5. The API validates input and executes business logic.
+6. The API accesses PostgreSQL through private networking.
+7. ECS injects runtime secrets when a task starts, using the task **execution** role. The application does not call Secrets Manager itself.
+8. Application logs and metrics are sent to CloudWatch.
+
+## 4. Delivery flow
+
+### Pull request
+
+1. Checkout source.
+2. Install locked dependencies.
+3. Run formatting/lint, type checks, and tests.
+4. Scan for secrets.
+5. Run SAST and dependency checks.
+6. Build the Docker image.
+7. Scan the image.
+8. Publish test results and fail on policy violations.
+
+A pull request must not deploy to production.
+
+### Staging deployment
+
+1. A merge to the configured staging branch triggers deployment.
+2. GitHub obtains an OIDC token.
+3. AWS validates the repository/ref/environment trust conditions.
+4. GitHub assumes the restricted deployment role.
+5. The workflow builds and pushes an immutable image to ECR.
+6. ECS service is updated to the new image.
+7. Deployment waits for service stability and checks the health endpoint.
+8. Failure is surfaced clearly; rollback behavior is documented and tested.
+
+### Production deployment
+
+Production deployment requires a protected GitHub Environment with a human approval gate. The production role and workflow must be separate or tightly scoped from staging.
+
+## 5. Network design
+
+- One VPC across at least two Availability Zones for a resilient deployment target.
+- Public subnets host the internet-facing ALB.
+- Private application subnets host ECS tasks in production. Staging uses public subnets with restricted security groups to avoid NAT Gateway cost (ADR-006).
+- Private database subnets host RDS.
+- Security groups allow only required traffic:
+  - Internet/Cloudflare to ALB on HTTPS. Without a domain, staging uses HTTP from an allowed IP range only.
+  - ALB to ECS on the application port.
+  - ECS to RDS on PostgreSQL port.
+- RDS must not have a public IP.
+- NAT Gateway cost must be evaluated. For a learning environment, compare NAT Gateway, VPC endpoints, and a simplified non-production design before choosing. Document the security and cost trade-offs.
+
+## 6. Terraform design
+
+Use reusable modules under `terraform/modules/` and separate environment roots under `terraform/environments/`.
+
+Each module should expose only necessary inputs and outputs. Apply consistent tags and validations. Avoid hidden dependencies and broad IAM policies.
+
+State:
+- Use a dedicated bootstrap step for the remote state bucket and locking mechanism.
+- Enable encryption, versioning, and restrictive access on the state bucket.
+- Use a supported state locking approach for the selected Terraform version.
+- Keep staging and production state isolated.
+- Never commit state, plan files, or credentials.
+- Document recovery and state access procedures.
+
+## 7. Reliability and deployment strategy
+
+- Configure ALB and ECS health checks against `/health`. Use `/ready` to verify deployments, not to restart containers (ADR-005).
+- Set ECS deployment circuit breaker/rollback where appropriate.
+- Use immutable image tags (commit SHA or digest), not `latest`.
+- Set minimum healthy task capacity appropriate to the chosen deployment strategy.
+- Ensure database migrations are backward-compatible across rolling deployments.
+- Document that a deployment rollback does not automatically reverse a database schema migration.
+- Test rollback in staging before describing it as supported.
+
+## 8. Application design
+
+```mermaid
+flowchart LR
+  REQ[Request] --> MW[Middleware: request ID, logging, headers]
+  MW --> R[Routes] --> C[Controllers: validate input] --> S[Services: business rules]
+  S --> REPO[Repositories: SQL] --> DB[(PostgreSQL)]
+```
+
+- `app.ts` builds the Express app; `server.ts` connects real dependencies and handles startup and shutdown.
+- Dependencies are passed in explicitly. There is no global state.
+- All errors go through one handler and return `{ "error": { code, message, details, requestId } }`.
+- Migrations run as a separate step before deployment, using `dist/database/migrate.js`.
+
+## 9. Mermaid overview
+
+```mermaid
+flowchart LR
+  U[Internet user] --> DNS[DNS / Cloudflare]
+  DNS --> ALB[HTTPS Application Load Balancer]
+  ALB --> ECS[ECS Fargate tasks]
+  ECS --> DB[(Private RDS PostgreSQL)]
+  ECS --> SEC[Secrets Manager]
+  ECS --> LOG[CloudWatch]
+  DEV[Developer] --> GH[GitHub]
+  GH --> CI[GitHub Actions CI]
+  CI --> OIDC[OIDC federation]
+  OIDC --> IAM[AWS IAM deploy role]
+  IAM --> ECR[Amazon ECR]
+  ECR --> ECS
+  TF[Terraform] --> NET[VPC / subnets / security groups]
+  TF --> ALB
+  TF --> ECS
+  TF --> DB
+```

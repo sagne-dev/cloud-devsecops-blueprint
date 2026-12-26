@@ -1,0 +1,25 @@
+# Local development only. The credentials below are not secrets: the database is
+# bound to 127.0.0.1 and must never hold real data.
+name: cloud-devsecops
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: local-dev-only
+      POSTGRES_DB: app
+    ports:
+      # 5433 avoids clashing with other PostgreSQL instances on 5432.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP: the image's temporary init server only listens on a socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
