@@ -61,6 +61,10 @@ Protect cloud credentials, application secrets, user data, deployment permission
 - No secrets in image layers or build arguments.
 - `.dockerignore` excludes `.env`, `.git`, local artifacts, and credentials.
 - Scan the final image, not only the build stage.
+- The runtime image has no shell or package manager, and base images are pinned by digest (ADR-007).
+- Local containers run with a read-only filesystem, no Linux capabilities and no privilege escalation. Phase 4 must set the equivalents in ECS.
+
+These controls reduce the impact of a compromise. They do not make the application or its dependencies free of vulnerabilities.
 
 ## Terraform controls
 
