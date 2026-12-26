@@ -35,6 +35,8 @@ Implement in small phases. Do not skip validation or provision cloud resources w
 
 **Exit criteria:** container builds and health endpoint works.
 
+**Status:** Complete, locally tested 2026-12-26. Evidence is in `docs/testing-strategy.md`.
+
 ## Phase 3 — CI security gates
 
 - Add GitHub Actions pull-request workflow.

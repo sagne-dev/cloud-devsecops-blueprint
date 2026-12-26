@@ -2,12 +2,12 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
-> **Status:** Early development. The sample API runs locally. There is no container image, CI pipeline or AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
+> **Status:** Early development. The sample API runs locally, directly or as a container. There is no CI pipeline or AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
 
 | Feature | Status |
 |---|---|
 | Sample API, migrations and tests | Implemented and locally tested |
-| Docker image | Planned |
+| Docker image | Implemented and locally tested |
 | CI and security scans | Planned |
 | Terraform infrastructure | Planned |
 | Staging deployment | Planned |
@@ -160,6 +160,34 @@ Run these from `app/`:
 | `npm run build` | Compiles to `dist/` |
 
 Stop the database with `docker compose down`. Adding `-v` also **permanently deletes** its data.
+
+## Run in Docker
+
+Build the image, start PostgreSQL, apply migrations, then start the API on port 3001. Stop `npm run dev` first, because it uses the same port. Run from the repository root:
+
+```powershell
+docker compose --profile app up --detach --build --wait
+```
+
+Follow the API logs (Ctrl+C stops following, not the API):
+
+```powershell
+docker compose logs --follow api
+```
+
+Check that an image is non-root, contains only production files, becomes healthy and stops cleanly:
+
+```powershell
+node scripts/verify-image.mjs cloud-devsecops-api:local
+```
+
+Stop everything and keep the data:
+
+```powershell
+docker compose --profile app down
+```
+
+To run the image elsewhere, supply the `DB_*` settings from `app/.env.example` as environment variables. Apply migrations first by running the same image with the command `dist/database/migrate.js`.
 
 ## Next steps
 

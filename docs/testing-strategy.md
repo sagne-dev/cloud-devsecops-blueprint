@@ -56,6 +56,22 @@ Environment: Windows 11, Node 24.18.1, PostgreSQL 17 in Docker. Not cloud-tested
 
 Not yet tested:
 
-- A real `SIGTERM` signal. Windows cannot deliver one, so the handler was triggered from inside the process. Test it in the Linux container in Phase 2.
 - Database TLS (`DB_SSL_MODE=verify-full`). The local database does not use TLS.
 - Rolling back a migration, and behavior under load.
+
+### Phase 2: container image (2026-12-26)
+
+Environment: Docker 29.10.2 on Windows 11, `linux/amd64` image, Node 24.24.0 in the container. Not cloud-tested.
+
+| Check | Result |
+|---|---|
+| Image build | Pass. 253 MB on disk, about 61 MB compressed |
+| `scripts/verify-image.mjs`: non-root, production files only, refuses to start without settings, healthy, stops cleanly on `SIGTERM` | Pass |
+| Same script against a deliberately bad image | All four checks fail, as intended |
+| Compose with a read-only filesystem and no capabilities: migrate, then create and list notes in PostgreSQL | Pass |
+| Unit and integration tests | 29 and 16 passed |
+
+Not yet tested:
+
+- Vulnerability scan of the image (Phase 3).
+- ARM builds, and the image running on ECS.
