@@ -1,0 +1,45 @@
+# Security scanners, pinned by digest. CI and developers run the same commands:
+#   docker compose -f security/compose.yaml run --rm <service>
+# The repository is mounted read-only, and no scanner gets the Docker socket.
+name: cloud-devsecops-security
+
+services:
+  # Secrets anywhere in the Git history, not only in the current files.
+  gitleaks:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    command: ['git', '/repo', '--redact', '--verbose']
+    volumes: ['..:/repo:ro']
+
+  # Insecure patterns in our own code, Dockerfile and workflows.
+  semgrep:
+    image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+    command:
+      - semgrep
+      - scan
+      - --config=p/typescript
+      - --config=p/nodejs
+      - --config=p/dockerfile
+      - --config=p/github-actions
+      - --metrics=off
+      - --error
+    volumes: ['..:/src:ro']
+
+  # Known vulnerabilities and secrets in the final image. First save the image:
+  #   docker save cloud-devsecops-api:local --output security/.work/image.tar
+  trivy:
+    image: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    command:
+      - image
+      - --input=/work/image.tar
+      - --scanners=vuln,secret
+      - --severity=HIGH,CRITICAL
+      # Findings without an available fix cannot be acted on, so they do not block.
+      - --ignore-unfixed
+      - --exit-code=1
+      - --no-progress
+    volumes:
+      - ./.work:/work:ro
+      - trivy-cache:/root/.cache/trivy
+
+volumes:
+  trivy-cache:
