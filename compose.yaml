@@ -2,6 +2,22 @@
 # bound to 127.0.0.1 and must never hold real data.
 name: cloud-devsecops
 
+# Shared by the containerized API and its migrations.
+x-api: &api
+  image: cloud-devsecops-api:local
+  build: ./app
+  # Started only with `--profile app`; plain `docker compose up` runs just PostgreSQL.
+  profiles: [app]
+  environment:
+    DB_HOST: postgres
+    DB_NAME: app
+    DB_USER: app
+    DB_PASSWORD: local-dev-only
+    DB_SSL_MODE: disable
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -20,6 +36,23 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  migrate:
+    <<: *api
+    command: ['dist/database/migrate.js']
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:
