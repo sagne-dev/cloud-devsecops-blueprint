@@ -87,6 +87,8 @@ This is the target layout. Folders for later phases do not exist yet.
 │       ├── staging/
 │       └── production/
 ├── scripts/
+├── security/
+│   └── compose.yaml
 ├── docs/
 │   ├── architecture.md
 │   ├── implementation-plan.md
@@ -98,8 +100,6 @@ This is the target layout. Folders for later phases do not exist yet.
 │   └── adr/
 ├── .gitattributes
 ├── .gitignore
-├── .gitleaks.toml
-├── .trivyignore
 ├── compose.yaml
 ├── CLAUDE.md
 └── README.md
@@ -188,6 +188,29 @@ docker compose --profile app down
 ```
 
 To run the image elsewhere, supply the `DB_*` settings from `app/.env.example` as environment variables. Apply migrations first by running the same image with the command `dist/database/migrate.js`.
+
+## Security scans
+
+CI runs these on every pull request. To run them locally from the repository root:
+
+```powershell
+docker compose -f security/compose.yaml run --rm gitleaks
+```
+
+```powershell
+docker compose -f security/compose.yaml run --rm semgrep
+```
+
+Trivy scans the finished image, so build and save it first:
+
+```powershell
+docker build --tag cloud-devsecops-api:local app
+New-Item -ItemType Directory -Force security/.work
+docker save cloud-devsecops-api:local --output security/.work/image.tar
+docker compose -f security/compose.yaml run --rm trivy
+```
+
+The first run downloads each scanner, which can take several minutes. What each scan blocks on, and how to record an exception, is in `docs/security.md`.
 
 ## Next steps
 

@@ -76,6 +76,29 @@ These controls reduce the impact of a compromise. They do not make the applicati
 - Enable backups and encryption.
 - Tag resources for ownership, environment, and cost allocation.
 
+## CI security gates
+
+`.github/workflows/ci.yml` runs on every pull request with a read-only token and no secrets. ADR-008 lists the blocking thresholds.
+
+| Scanner | What it does not cover |
+|---|---|
+| Gitleaks | Secrets that match no known pattern, or that were never committed |
+| Semgrep | Business logic flaws, missing authentication, and anything without a rule |
+| `npm audit` | Malicious packages and vulnerabilities not yet published |
+| Trivy | Unpublished vulnerabilities. Those without a fix are not reported |
+
+### Exceptions
+
+Prefer fixing a finding. If one must be accepted, suppress only that finding, never a whole rule or scanner, and record it here in the same pull request:
+
+| Finding | Tool | Reason | Owner | Review by |
+|---|---|---|---|---|
+| None | | | | |
+
+### If Gitleaks finds a secret
+
+Treat it as exposed and rotate it first. Deleting it in a later commit is not enough, because it stays in the Git history.
+
 ## Security verification
 
 Document tool versions, scan date, results, severity thresholds, exceptions, and remediation. A clean scanner result is not a security audit and does not guarantee absence of vulnerabilities.
