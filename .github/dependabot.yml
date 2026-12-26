@@ -1,0 +1,45 @@
+# Proposes updates as pull requests, which must pass CI like any other change.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    # Waiting a week gives time for a compromised release to be discovered.
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript is held at 6.0 until typescript-eslint supports newer versions.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Must match the Node.js version in the Dockerfile.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directory: /app
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker-compose
+    directories: [/, /security]
+    schedule:
+      interval: weekly
+    ignore:
+      # Changing the PostgreSQL major version needs a data migration.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
