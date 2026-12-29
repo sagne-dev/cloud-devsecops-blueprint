@@ -32,15 +32,19 @@
 
 ## Acceptance criteria
 
-- A new developer can follow the README to run the sample API locally.
-- Docker image builds and runs locally as a non-root user.
-- CI passes on a clean pull request and blocks failing checks.
-- Terraform formatting and validation pass.
-- Terraform plan shows the intended resources and no unexpected public database access.
-- OIDC trust is restricted to the intended GitHub repository and ref/environment.
-- No static AWS access keys are stored in GitHub.
-- Staging deployment completes and the health endpoint responds.
-- Logs appear in the intended CloudWatch log group.
-- Production deployment is protected by approval.
-- Teardown instructions identify dependencies and data-loss implications.
-- Documentation clearly labels features that have not been cloud-tested.
+Checked on 2026-12-29. Evidence is in `docs/testing-strategy.md`.
+
+| Criterion | Status |
+|---|---|
+| A new developer can follow the README to run the sample API locally | Met. Tested with a fresh clone on Windows |
+| Docker image builds and runs locally as a non-root user | Met |
+| CI passes on a clean pull request and blocks failing checks | **Partly.** CI passes, but `main` has no rule that blocks merging |
+| Terraform formatting and validation pass | Met |
+| Terraform plan shows the intended resources and no unexpected public database access | **Open.** Tested with a mocked provider; a real plan needs an AWS account |
+| OIDC trust is restricted to the intended GitHub repository and ref/environment | **Written.** AWS has never evaluated it |
+| No static AWS access keys are stored in GitHub | Met. The workflows use none |
+| Staging deployment completes and the health endpoint responds | **Open.** Needs an AWS account |
+| Logs appear in the intended CloudWatch log group | **Open.** Needs an AWS account |
+| Production deployment is protected by approval | **Open.** There is no production workflow, so nothing can deploy there |
+| Teardown instructions identify dependencies and data-loss implications | Met. `docs/teardown.md`, not tested on AWS |
+| Documentation clearly labels features that have not been cloud-tested | Met |
