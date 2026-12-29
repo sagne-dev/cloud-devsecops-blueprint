@@ -49,6 +49,11 @@ Implement in small phases. Do not skip validation or provision cloud resources w
 
 **Exit criteria:** intentionally failing test or scan causes CI failure; no cloud deployment yet.
 
+**Status:** Implemented 2026-12-26. All checks pass on GitHub, and each scanner was shown to reject bad input locally. Still open:
+
+- Require the `CI passed` check on `main` with a GitHub ruleset. Until then, failing pull requests can be merged.
+- Confirm on GitHub that a deliberately failing pull request is blocked.
+
 ## Phase 4 — Terraform foundation
 
 - Create bootstrap documentation and isolated remote state.

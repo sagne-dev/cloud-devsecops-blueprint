@@ -2,13 +2,13 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
-> **Status:** Early development. The sample API runs locally, directly or as a container. There is no CI pipeline or AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
+> **Status:** Early development. The sample API runs locally, directly or as a container, and CI checks every pull request. There is no AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
 
 | Feature | Status |
 |---|---|
 | Sample API, migrations and tests | Implemented and locally tested |
 | Docker image | Implemented and locally tested |
-| CI and security scans | Planned |
+| CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
 | Terraform infrastructure | Planned |
 | Staging deployment | Planned |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |

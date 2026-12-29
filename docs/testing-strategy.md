@@ -75,3 +75,22 @@ Not yet tested:
 
 - Vulnerability scan of the image (Phase 3).
 - ARM builds, and the image running on ECS.
+
+### Phase 3: CI security gates (2026-12-26 to 2026-12-28)
+
+On GitHub, all six checks and `CI passed` succeeded for the [pull request](https://github.com/sagne-dev/cloud-devsecops-blueprint/actions/runs/52002893026) and again for the [merge to `main`](https://github.com/sagne-dev/cloud-devsecops-blueprint/actions/runs/52003342126).
+
+Each scanner was also run locally with bad input, to confirm that it fails:
+
+| Gate | This repository | Deliberately bad input |
+|---|---|---|
+| Gitleaks 8.30.1 | Pass | Fake token found, even after the file was deleted |
+| Semgrep 1.190.0 | Pass, 0 findings | Unsafe `eval` and HTML output found |
+| `npm audit` | Pass | Outdated `lodash` rejected |
+| Trivy 0.77.0 | Pass, with no fixable high or critical findings | Outdated Alpine image rejected |
+| actionlint 1.7.12 | Pass (run locally, not part of CI) | Not tested |
+
+Not yet tested:
+
+- A failing pull request on GitHub, and a branch rule that blocks it.
+- Dependabot opening an update pull request. Its first checks ran, but proposed nothing.
