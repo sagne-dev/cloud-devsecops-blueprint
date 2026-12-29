@@ -79,6 +79,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: docker compose -f security/compose.yaml run --rm policy-tests
       - run: docker compose -f security/compose.yaml run --rm semgrep
 
   dependencies:
@@ -115,6 +116,18 @@ jobs:
           mkdir -p security/.work
           docker save "$IMAGE" --output security/.work/image.tar
       - run: docker compose -f security/compose.yaml run --rm trivy
+      - run: docker compose -f security/compose.yaml run --rm sbom
+      # The deployment uses this file, so it runs exactly what was tested here.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: image
+          path: |
+            security/.work/image.tar
+            security/.work/sbom.cdx.json
+          include-hidden-files: true # .work is a hidden folder.
+          if-no-files-found: error
+          retention-days: 7
 
   terraform:
     name: Terraform checks
@@ -149,3 +162,47 @@ jobs:
             jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<< "$RESULTS"
           } >> "$GITHUB_STEP_SUMMARY"
           jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+
+  # Signs the image and its contents list, as proof that this workflow built them from this
+  # commit (ADR-013). Never for pull requests, and in a separate job, because build code
+  # must not be able to sign.
+  attest:
+    name: Sign image
+    if: github.event_name == 'push'
+    needs: ci-passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # Proves to the signing service which workflow is asking.
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}
+      - name: Sign where the image came from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/image.tar
+      - name: Sign what the image contains
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/image.tar
+          sbom-path: ${{ runner.temp }}/sbom.cdx.json
+      - name: Verify the signatures like the deployment does
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-signature.sh "$RUNNER_TEMP/image.tar" "$GITHUB_SHA"
+      - name: Check that a changed image is refused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo changed >> "$RUNNER_TEMP/image.tar"
+          if bash scripts/verify-signature.sh "$RUNNER_TEMP/image.tar" "$GITHUB_SHA"; then
+            echo '::error::A changed image was accepted.'
+            exit 1
+          fi
