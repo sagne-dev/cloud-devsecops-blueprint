@@ -1,0 +1,20 @@
+# Examples for the rules in workflows.yaml. Not a real workflow.
+on:
+  # ruleid: pull-request-target
+  pull_request_target:
+  # ok: pull-request-target
+  pull_request:
+
+jobs:
+  example:
+    steps:
+      # ruleid: action-not-pinned
+      - uses: actions/checkout@v7
+      # ruleid: action-not-pinned
+      - uses: actions/checkout
+      # ruleid: action-not-pinned
+      - uses: actions/checkout@3d3c42e
+      # ok: action-not-pinned
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ok: action-not-pinned
+      - uses: ./.github/actions/local

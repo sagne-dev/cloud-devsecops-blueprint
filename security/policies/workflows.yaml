@@ -1,0 +1,16 @@
+# Project rules for GitHub Actions (ADR-008, ADR-013). Tested by the examples in
+# workflows.test.yaml.
+rules:
+  - id: action-not-pinned
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Pin this action to a full commit SHA. A tag can be moved to different code.
+    pattern-regex: 'uses:[ \t]*(?![ \t]|["'']?\./)(?!\S+@[0-9a-f]{40}\b)\S+'
+
+  - id: pull-request-target
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      pull_request_target gives untrusted pull requests access to secrets. Use pull_request.
+    pattern-regex: '^[^#\n]*\bpull_request_target\b'
