@@ -29,5 +29,5 @@ The API cannot start in an empty environment, so the order matters:
 - The first deployment has nothing to roll back to.
 - A rollback restores the application only, never the database. Migrations must keep working with the previous version.
 - `/health` does not check the database, so a version that cannot reach it still counts as healthy. Deployments must also check `/ready`.
-- Changes to a task's settings in Terraform, such as memory, take effect at the next deployment and not during `apply`. Phase 5 must build each deployment from the newest task definition.
+- Changes to a task's settings in Terraform, such as memory, take effect at the next deployment and not during `apply`. The deployment script therefore starts from the newest task definition (ADR-011).
 - During a deployment, up to twice as many tasks run and are billed.
