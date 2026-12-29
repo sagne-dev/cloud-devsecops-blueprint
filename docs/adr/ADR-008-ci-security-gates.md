@@ -10,16 +10,16 @@ Pull requests need automatic quality and security checks that cost nothing, need
 ## Decision
 
 - **GitHub Actions on standard runners**, which are free for this public repository.
-- **Read-only token, no secrets and no AWS access** in the CI workflow, because pull requests can contain untrusted code. It uses `pull_request`, never `pull_request_target`.
+- **Read-only token, no secrets and no AWS access** for pull requests, because pull requests can contain untrusted code. It uses `pull_request`, never `pull_request_target`.
 - **Scanners run from `security/compose.yaml`**, pinned by digest. The same commands work on a developer's machine.
-- **Few third-party actions**, all pinned to full commit SHAs. CI uses `checkout` and `setup-node` from GitHub, and `setup-terraform` from HashiCorp. The staging deployment adds `upload-artifact` and `download-artifact` from GitHub, and `configure-aws-credentials` from AWS.
+- **Few third-party actions**, all pinned to full commit SHAs. CI uses `checkout` and `setup-node` from GitHub, and `setup-terraform` from HashiCorp. To hand over and sign the image, it adds `upload-artifact`, `download-artifact` and `attest` from GitHub. The staging deployment adds `configure-aws-credentials` from AWS.
 - **One final job, `CI passed`**, summarizes the results. Branch protection only needs to require that job.
 - **Dependabot** proposes updates for npm packages, actions, base images and scanners.
 
 | Gate | Tool | Blocks on |
 |---|---|---|
 | Secrets | Gitleaks | Any finding in the Git history |
-| Static analysis | Semgrep | Any finding |
+| Static analysis and project rules (ADR-013) | Semgrep | Any finding |
 | Dependencies | `npm audit` | High or critical |
 | Final image | Trivy | High or critical with a fix available |
 

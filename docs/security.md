@@ -18,7 +18,7 @@ Protect cloud credentials, application secrets, user data, deployment permission
 | Unauthorized deployment | Protected branches and GitHub Environments |
 | Sensitive logs | Redaction, structured logging, restricted log access |
 | Terraform state disclosure | Encrypted remote state, versioning, strict access |
-| Supply-chain compromise | Pin actions, review updates, provenance/SBOM as advanced controls |
+| Supply-chain compromise | Pin actions, review updates, signed image origin and contents list (ADR-013) |
 
 ## OIDC trust requirements
 
@@ -27,7 +27,7 @@ Protect cloud credentials, application secrets, user data, deployment permission
 - Do not use broad wildcard trust for all repositories or branches.
 - Separate staging and production roles where practical.
 - Grant only the API actions needed by the deployment.
-- Keep the GitHub workflow permissions minimal; request `id-token: write` only in the deployment job.
+- Keep the GitHub workflow permissions minimal; request `id-token: write` only in the jobs that deploy or sign.
 
 ## Application controls
 
@@ -80,12 +80,12 @@ These controls reduce the impact of a compromise. They do not make the applicati
 
 ## CI security gates
 
-`.github/workflows/ci.yml` runs on every pull request with a read-only token and no secrets. ADR-008 lists the blocking thresholds.
+`.github/workflows/ci.yml` runs on every pull request with a read-only token and no secrets. After a merge to `main`, one more job signs the image. ADR-008 lists the blocking thresholds.
 
 | Scanner | What it does not cover |
 |---|---|
 | Gitleaks | Secrets that match no known pattern, or that were never committed |
-| Semgrep | Business logic flaws, missing authentication, and anything without a rule |
+| Semgrep | Business logic flaws, missing authentication, and anything without a rule. Project rules are in `security/policies` |
 | `npm audit` | Malicious packages and vulnerabilities not yet published |
 | Trivy | Unpublished vulnerabilities. Those without a fix are not reported. Configuration checks report high and critical issues only |
 
@@ -128,9 +128,10 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - Staging and production have separate state files, networks, registries, roles and secrets.
 - ECS: only the migration task can read the database owner's password, and the application has no AWS credentials. Images must use a commit SHA or digest.
 - GitHub deploys with short-lived credentials. Each environment's role trusts one repository, GitHub Environment and branch, and can change only that environment's images, task definitions and API service (ADR-003).
-- Only the deployment job can request AWS access. Pull requests and image builds cannot.
+- Only the deployment job can get AWS access. Pull requests and image builds cannot. The signing job also receives GitHub tokens, but they do not name the `staging` environment, so the role refuses them.
+- Deployments accept only an unchanged image that CI built and signed from the same commit on `main` (ADR-013).
 - **Gap:** A deployment role can run any code from `main` as a migration, which has the database owner's password. Protecting `main` and the GitHub Environment is therefore essential, and `main` is not protected yet.
-- **Gap:** Images are not signed. Anyone with push access to the registry could add one.
+- **Gap:** ECS does not check signatures. Anyone with push access to the registry could still add an image and run it.
 - Database connections verify the server against Amazon's RDS certificates, which are part of the image.
 - **Gap:** Staging and production would share one AWS account and one state bucket. Separate accounts isolate them better.
 - **Gap:** Load balancer access logs and Container Insights are off, because of their cost.
