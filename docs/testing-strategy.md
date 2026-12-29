@@ -190,3 +190,29 @@ Not yet tested:
 - Whether AWS accepts GitHub's token and refuses other repositories, branches and environments.
 - Whether the role's permissions are sufficient. A missing one shows up only in a real deployment.
 - The workflow itself, including pushing the image, and a real rollback.
+
+### Phase 6: alarms, recovery and migrations (2026-12-29)
+
+Environment: Terraform 1.17.3 with the AWS provider mocked; Docker with PostgreSQL 17; Node 24. No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| `scripts/check-terraform.sh` on all twelve configurations | Pass. 50 tests, of which 6 for the alarms |
+| Alarms that notify nobody, ignore missing tasks, or use the wrong unit for disk space | Tests fail, as intended |
+| Unit and integration tests | 45 and 26 passed |
+| Migration that waits for a locked table | Stops after 5 seconds. Without the limit, the test times out |
+| Local backup and restore (`docs/recovery.md`, "Practice locally") | Pass. Same number of notes and newest time |
+| API on the restored copy, as the limited user | Pass. Creates and lists notes |
+| Same API version after a new optional column was added | Pass |
+| Same API version after a column was renamed | Requests for notes fail with 500, while `/ready` still returns 200 |
+| Trivy configuration scan | Pass, with one new documented exception (AWS-0095) |
+| Semgrep, Trivy image scan and `scripts/verify-image.mjs` | Pass |
+
+The restore and the two schema changes were tested by hand. They are not part of CI.
+
+Not yet tested:
+
+- Whether alarms fire and emails arrive. The thresholds have not been compared with real traffic.
+- Restoring an RDS backup, switching to it, and updating the Terraform state afterwards.
+- Automatic and manual rollback in staging. This needs an AWS account.
+- The commands and log searches in the runbook that use AWS, and the incident steps.
