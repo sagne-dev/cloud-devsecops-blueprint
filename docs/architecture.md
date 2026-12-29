@@ -51,14 +51,16 @@ A pull request must not deploy to production.
 
 ### Staging deployment
 
-1. A merge to the configured staging branch triggers deployment.
-2. GitHub obtains an OIDC token.
-3. AWS validates the repository/ref/environment trust conditions.
-4. GitHub assumes the restricted deployment role.
-5. The workflow builds and pushes an immutable image to ECR.
-6. ECS service is updated to the new image.
-7. Deployment waits for service stability and checks the health endpoint.
-8. Failure is surfaced clearly; rollback behavior is documented and tested.
+Written, not cloud-tested. ADR-011 explains the choices.
+
+1. Someone starts the **Deploy staging** workflow on `main`.
+2. The workflow checks that CI passed for that commit.
+3. A job without AWS access builds, verifies and scans the image.
+4. The deployment job gets a GitHub OIDC token. AWS checks its repository, environment and branch, then grants the restricted role (ADR-003).
+5. The image is pushed to ECR, tagged with the commit SHA.
+6. The migration task runs with the new image. If it fails, the API is not changed.
+7. The ECS service is updated. The workflow succeeds only if the new version is running, and fails if ECS rolled back.
+8. Someone checks `/ready` from an allowed address.
 
 ### Production deployment
 

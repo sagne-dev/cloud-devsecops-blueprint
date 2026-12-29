@@ -126,6 +126,10 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - ECR: image tags cannot be overwritten, and images are scanned when pushed.
 - Staging and production have separate state files, networks, registries, roles and secrets.
 - ECS: only the migration task can read the database owner's password, and the application has no AWS credentials. Images must use a commit SHA or digest.
+- GitHub deploys with short-lived credentials. Each environment's role trusts one repository, GitHub Environment and branch, and can change only that environment's images, task definitions and API service (ADR-003).
+- Only the deployment job can request AWS access. Pull requests and image builds cannot.
+- **Gap:** A deployment role can run any code from `main` as a migration, which has the database owner's password. Protecting `main` and the GitHub Environment is therefore essential, and `main` is not protected yet.
+- **Gap:** Images are not signed. Anyone with push access to the registry could add one.
 - Database connections verify the server against Amazon's RDS certificates, which are part of the image.
 - **Gap:** Staging and production would share one AWS account and one state bucket. Separate accounts isolate them better.
 - **Gap:** Load balancer access logs and Container Insights are off, because of their cost.
