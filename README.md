@@ -11,8 +11,9 @@ Start with the [demo](docs/demo.md), which takes about five minutes and needs no
 | Sample API, migrations and tests | Implemented and locally tested |
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
+| Signed image with a list of its contents (SBOM), and project policy rules | Implemented. Results are in `docs/testing-strategy.md` |
 | Limited database user for the API | Implemented and locally tested |
-| Terraform: state bucket, network, security groups, image registry, database, load balancer, ECS, alarms, deployment role, staging and production environments | Written and locally validated. Not cloud-tested |
+| Terraform: state bucket, budget alert, network, security groups, image registry, database, load balancer, ECS, alarms, deployment role, staging and production environments | Written and locally validated. Not cloud-tested |
 | Staging deployment workflow | Written. The deployment script has unit tests. Never run against AWS |
 | Alarm, incident and database recovery guides | Written. Backup and restore tested on local PostgreSQL only |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |
@@ -86,6 +87,7 @@ Terraform describes all AWS parts. Network, deployment and secret diagrams are i
 │   └── testing/
 ├── scripts/
 ├── security/
+│   ├── policies/
 │   └── compose.yaml
 ├── docs/
 │   ├── architecture.md
@@ -210,6 +212,12 @@ docker compose -f security/compose.yaml run --rm gitleaks
 docker compose -f security/compose.yaml run --rm semgrep
 ```
 
+The Semgrep scan includes the project rules in `security/policies` (ADR-013). Test those rules against their examples after changing them:
+
+```powershell
+docker compose -f security/compose.yaml run --rm policy-tests
+```
+
 Trivy scans the finished image, so build and save it first:
 
 ```powershell
@@ -217,6 +225,12 @@ docker build --tag cloud-devsecops-api:local app
 New-Item -ItemType Directory -Force security/.work
 docker save cloud-devsecops-api:local --output security/.work/image.tar
 docker compose -f security/compose.yaml run --rm trivy
+```
+
+List everything inside the saved image, in `security/.work/sbom.cdx.json`:
+
+```powershell
+docker compose -f security/compose.yaml run --rm sbom
 ```
 
 The first run downloads each scanner, which can take several minutes. What each scan blocks on, and how to record an exception, is in `docs/security.md`.

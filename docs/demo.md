@@ -64,10 +64,10 @@ Open the [CI runs](https://github.com/sagne-dev/cloud-devsecops-blueprint/action
 
 Show `.github/workflows/deploy-staging.yml`, then `terraform/modules/github-oidc`.
 
-**Say:** "There are no AWS keys in GitHub. AWS is set up to trust one repository, one branch and one environment, for a short time. The job that builds the code never gets that access."
+**Say:** "CI signs the image it tested, and the deployment refuses any other. There are no AWS keys in GitHub. AWS is set up to trust one repository, one branch and one environment, for a short time. The job that builds the code never gets that access."
 
 ## 8. What is missing
 
 Show `docs/limitations.md`.
 
-**Say:** "Fifty Terraform tests check my logic, but only a real deployment can show that AWS agrees. That is the next step."
+**Say:** "The Terraform tests check my logic, but only a real deployment can show that AWS agrees. That is the next step."
