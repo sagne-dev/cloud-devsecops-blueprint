@@ -69,3 +69,15 @@ variable "disposable" {
   description = "Allow Terraform to delete everything permanently, including data, images and backups."
   type        = bool
 }
+
+# --- Deployment
+
+variable "github_repository" {
+  description = "Repository that may deploy, as owner@owner-id/name@repository-id."
+  type        = string
+}
+
+variable "github_environment" {
+  description = "GitHub Environment that may deploy."
+  type        = string
+}

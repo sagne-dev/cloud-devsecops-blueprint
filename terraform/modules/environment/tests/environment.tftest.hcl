@@ -16,6 +16,8 @@ variables {
   multi_az_database     = true
   backup_retention_days = 14
   disposable            = false
+  github_repository     = "owner@1/repository@2"
+  github_environment    = "test"
 }
 
 run "private_https_environment" {

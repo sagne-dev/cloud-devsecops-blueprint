@@ -82,3 +82,16 @@ module "compute" {
 
   log_retention_days = var.log_retention_days
 }
+
+module "github_oidc" {
+  source = "../github-oidc"
+
+  name                 = var.name
+  repository           = var.github_repository
+  github_environment   = var.github_environment
+  repository_arn       = module.registry.repository_arn
+  cluster_arn          = module.compute.cluster_arn
+  service_arn          = module.compute.service_arn
+  task_definition_arns = module.compute.task_definition_arns
+  execution_role_arns  = module.compute.execution_role_arns
+}

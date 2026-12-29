@@ -36,3 +36,8 @@ output "log_group_name" {
   description = "CloudWatch log group."
   value       = module.compute.log_group_name
 }
+
+output "deploy_role_arn" {
+  description = "Role for GitHub Actions deployments."
+  value       = module.github_oidc.role_arn
+}

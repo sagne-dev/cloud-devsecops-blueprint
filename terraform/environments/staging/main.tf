@@ -24,4 +24,8 @@ module "environment" {
   multi_az_database     = false
   backup_retention_days = 1
   log_retention_days    = 7
+
+  # The numbers are permanent GitHub IDs, so a renamed or recreated repository is not trusted.
+  github_repository  = "sagne-dev@236485767/cloud-devsecops-blueprint@1512303107"
+  github_environment = "staging"
 }
