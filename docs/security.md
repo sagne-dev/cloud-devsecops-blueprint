@@ -85,7 +85,7 @@ These controls reduce the impact of a compromise. They do not make the applicati
 | Gitleaks | Secrets that match no known pattern, or that were never committed |
 | Semgrep | Business logic flaws, missing authentication, and anything without a rule |
 | `npm audit` | Malicious packages and vulnerabilities not yet published |
-| Trivy | Unpublished vulnerabilities. Those without a fix are not reported |
+| Trivy | Unpublished vulnerabilities. Those without a fix are not reported. Configuration checks report high and critical issues only |
 
 ### Exceptions
 
@@ -93,7 +93,10 @@ Prefer fixing a finding. If one must be accepted, suppress only that finding, ne
 
 | Finding | Tool | Reason | Owner | Review by |
 |---|---|---|---|---|
-| None | | | | |
+| AWS-0132: state bucket uses S3-managed keys, not a customer-managed KMS key | Trivy | State is still encrypted. A customer-managed key has a monthly charge, and the budget is zero (ADR-006) | sagne-dev | 2027-06-30 |
+| AWS-0104: application may connect to any address on port 443 | Trivy | ECR, Secrets Manager and CloudWatch have no fixed addresses. Private endpoints are billed hourly. A compromised container could send data out over HTTPS | sagne-dev | 2027-06-30 |
+
+Both are suppressed in the Terraform code next to the resource. The suppression expires on the review date, and CI then fails until someone decides again.
 
 ### If Gitleaks finds a secret
 
@@ -108,6 +111,14 @@ These do not block CI. Check whether a fix has been released when updating the b
 | CVE-2026-146838 | `libc6` in the distroless base image | High | 2026-12-26 | No Debian fix available. Exposure in this application has not been analyzed |
 
 The same scan reported 29 medium and 12 low findings in base image packages, and none in the npm packages.
+
+### Implemented in Terraform (not cloud-tested)
+
+- State bucket: encrypted, versioned, no public access, HTTPS only, protected from deletion.
+- Security groups allow one path: allowed clients → load balancer → application → database. The database has no outbound rules.
+- Unencrypted HTTP is rejected for ranges wider than /24, so staging cannot be opened to the internet by mistake.
+- Database subnets have no internet route, and the default security group has no rules.
+- **Gap:** VPC Flow Logs are not enabled, because of their cost. Network connections would leave no record during an investigation.
 
 ## Security verification
 

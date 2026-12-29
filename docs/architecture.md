@@ -83,6 +83,26 @@ Use reusable modules under `terraform/modules/` and separate environment roots u
 
 Each module should expose only necessary inputs and outputs. Apply consistent tags and validations. Avoid hidden dependencies and broad IAM policies.
 
+### Network layout
+
+Each zone gets three subnets. Offsets are fixed, so adding a zone never renumbers the others. Example for `10.0.0.0/16`:
+
+| Tier | Zone 1 | Zone 2 | Internet route |
+|---|---|---|---|
+| Public | `10.0.0.0/20` | `10.0.16.0/20` | In and out |
+| Application | `10.0.64.0/20` | `10.0.80.0/20` | Outbound only, through NAT; none if NAT is off |
+| Database | `10.0.128.0/20` | `10.0.144.0/20` | None |
+
+Outbound options for private application subnets:
+
+| Option | Cost | Security |
+|---|---|---|
+| NAT Gateway | Hourly charge plus data, per zone | Tasks stay private, but can reach any HTTPS address |
+| Interface VPC endpoints | Hourly charge per service and zone | Tasks can reach only the chosen AWS services |
+| Public subnet with public IP (staging) | No gateway. Public IPv4 addresses are billed | Relies on security groups alone |
+
+A free S3 gateway endpoint is always created, because ECR stores image layers in S3.
+
 State:
 - Use a dedicated bootstrap step for the remote state bucket and locking mechanism.
 - Enable encryption, versioning, and restrictive access on the state bucket.

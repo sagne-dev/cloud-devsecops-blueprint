@@ -19,6 +19,7 @@
 
 - `terraform fmt -check`.
 - `terraform validate`.
+- `terraform test` with a mocked provider. This checks our logic, not whether AWS accepts it.
 - Static security/policy checks.
 - Plan review for staging and production.
 - Verify no public database ingress and expected encryption/network settings.
@@ -94,3 +95,19 @@ Not yet tested:
 
 - A failing pull request on GitHub, and a branch rule that blocks it.
 - Dependabot opening an update pull request. Its first checks ran, but proposed nothing.
+
+### Phase 4a: Terraform foundation (2026-12-28)
+
+Environment: Terraform 1.17.3, AWS provider 6.75.0 (mocked). No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| `scripts/check-terraform.sh`: format, validate, tests | Pass. 13 tests: 3 bootstrap, 5 networking, 5 security groups |
+| Trivy configuration scan | Pass, with two documented exceptions |
+
+The tests cover: no NAT resources when disabled, stable subnet ranges, no internet route for databases, database and application reachable only from the previous tier, and rejection of public HTTP.
+
+Not yet tested:
+
+- Whether AWS accepts the configuration. A mocked provider cannot show this.
+- A plan against a real account, moving state into the bucket, locking, and state recovery.

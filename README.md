@@ -2,14 +2,15 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
-> **Status:** Early development. The sample API runs locally, directly or as a container, and CI checks every pull request. There is no AWS infrastructure yet, and nothing has been cloud-tested. Not production-ready.
+> **Status:** Early development. The sample API runs locally, directly or as a container, and CI checks every pull request. The Terraform code is in progress and has never been applied, and nothing has been cloud-tested. Not production-ready.
 
 | Feature | Status |
 |---|---|
 | Sample API, migrations and tests | Implemented and locally tested |
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
-| Terraform infrastructure | Planned |
+| Terraform: state bucket, network, security groups | Written and locally validated. Not cloud-tested |
+| Terraform: database, compute, environments | Planned |
 | Staging deployment | Planned |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |
 
@@ -211,6 +212,22 @@ docker compose -f security/compose.yaml run --rm trivy
 ```
 
 The first run downloads each scanner, which can take several minutes. What each scan blocks on, and how to record an exception, is in `docs/security.md`.
+
+## Check the Terraform code
+
+Requires Terraform 1.17 (`winget install Hashicorp.Terraform`). This checks formatting, validates and tests every module. It uses a mocked AWS provider, so it needs no account and creates nothing. Run it in Git Bash, WSL, Linux or macOS:
+
+```bash
+bash scripts/check-terraform.sh
+```
+
+The first run downloads the AWS provider, which is several hundred megabytes. To check for insecure settings:
+
+```powershell
+docker compose -f security/compose.yaml run --rm trivy-config
+```
+
+Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md` and needs an AWS account and explicit approval.
 
 ## Next steps
 
