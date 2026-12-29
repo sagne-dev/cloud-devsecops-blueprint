@@ -114,6 +114,8 @@ Delivered in four reviewable parts:
 
 Each advanced feature must have tests, documentation, and a cost/security review.
 
+**Status:** Not started. The phase is optional.
+
 ## Phase 8 — Portfolio quality
 
 - Final architecture diagrams.
@@ -123,3 +125,8 @@ Each advanced feature must have tests, documentation, and a cost/security review
 - ADRs and cost estimate.
 - Known limitations and future work.
 - Verify every README claim against actual implementation.
+
+**Status:** Written 2026-12-29. Still open:
+
+- Screenshots and logs of a real deployment. This needs an AWS account. For now there is one screenshot of a passing CI run.
+- Record the demo video. Only the script exists.
