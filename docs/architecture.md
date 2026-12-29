@@ -21,13 +21,13 @@ This is a reference blueprint, not a claim that every deployment is automaticall
 | RDS PostgreSQL | Managed relational database |
 | Secrets Manager | Stores runtime secrets |
 | CloudWatch | Centralized logs, metrics, and alarms |
-| Cloudflare | Optional DNS and edge protection |
+| Cloudflare | Optional DNS and edge protection. Not implemented: no domain is available |
 
 ## 3. Request flow
 
 1. A user resolves the application hostname through DNS.
-2. Cloudflare may proxy the request if configured.
-3. The Application Load Balancer accepts HTTPS traffic.
+2. Cloudflare could proxy the request. This is not implemented.
+3. The Application Load Balancer accepts HTTPS traffic. Staging has no domain, so it uses HTTP from listed addresses only.
 4. The ALB forwards requests to healthy ECS tasks.
 5. The API validates input and executes business logic.
 6. The API accesses PostgreSQL through private networking.
@@ -64,7 +64,7 @@ Written, not cloud-tested. ADR-011 explains the choices.
 
 ### Production deployment
 
-Production deployment requires a protected GitHub Environment with a human approval gate. The production role and workflow must be separate or tightly scoped from staging.
+Not written yet. It requires a protected GitHub Environment with a human approval gate. The production role and workflow must be separate or tightly scoped from staging.
 
 ## 5. Network design
 
@@ -163,24 +163,67 @@ flowchart LR
 - All errors go through one handler and return `{ "error": { code, message, details, requestId } }`.
 - Migrations run as a separate step before deployment, using `dist/database/migrate.js`. The step also prepares the limited database user that the API runs as (ADR-009).
 
-## 9. Mermaid overview
+## 9. Diagrams
+
+These show what the code describes. Nothing has been deployed to AWS.
+
+### Production network
+
+Staging differs in one way: its tasks run in the public subnets with public addresses, without NAT Gateways (ADR-006).
+
+```mermaid
+flowchart TB
+  U[Users] -->|HTTPS 443| ALB
+  subgraph VPC[VPC across two zones]
+    subgraph PUB[Public subnets]
+      ALB[Application Load Balancer]
+      NAT[NAT Gateways]
+    end
+    subgraph APP[Private application subnets]
+      ECS[ECS Fargate tasks]
+    end
+    subgraph DATA[Database subnets, no internet route]
+      RDS[(RDS PostgreSQL and standby)]
+    end
+  end
+  ALB -->|HTTP 3000| ECS
+  ECS -->|TLS 5432| RDS
+  ECS -->|HTTPS 443| NAT
+  NAT --> AWS[ECR, Secrets Manager, CloudWatch]
+```
+
+### Staging deployment
+
+```mermaid
+sequenceDiagram
+  actor Dev as Developer
+  participant GH as GitHub Actions
+  participant AWS as AWS IAM
+  participant ECR
+  participant ECS
+  Dev->>GH: Start "Deploy staging" on main
+  GH->>GH: Check that CI passed, then build and scan the image
+  Note over GH: No AWS access until here
+  GH->>AWS: Signed GitHub token
+  AWS-->>GH: Credentials that expire
+  GH->>ECR: Push image, tagged with the commit
+  GH->>ECS: Run migrations
+  GH->>ECS: Start the new version
+  alt New version is healthy
+    ECS-->>GH: Success
+  else New version fails
+    ECS->>ECS: Return to the previous version
+    ECS-->>GH: Failure
+  end
+```
+
+### Who can read which secret
 
 ```mermaid
 flowchart LR
-  U[Internet user] --> DNS[DNS / Cloudflare]
-  DNS --> ALB[HTTPS Application Load Balancer]
-  ALB --> ECS[ECS Fargate tasks]
-  ECS --> DB[(Private RDS PostgreSQL)]
-  ECS --> SEC[Secrets Manager]
-  ECS --> LOG[CloudWatch]
-  DEV[Developer] --> GH[GitHub]
-  GH --> CI[GitHub Actions CI]
-  CI --> OIDC[OIDC federation]
-  OIDC --> IAM[AWS IAM deploy role]
-  IAM --> ECR[Amazon ECR]
-  ECR --> ECS
-  TF[Terraform] --> NET[VPC / subnets / security groups]
-  TF --> ALB
-  TF --> ECS
-  TF --> DB
+  OWNER[Database owner's password] --> MIG[Migration task]
+  APPS[API user's password] --> MIG
+  APPS --> API[API task]
+  MIG -->|creates tables and the API user| DB[(PostgreSQL)]
+  API -->|reads and writes rows only| DB
 ```
