@@ -10,7 +10,9 @@ const migrationsDirectory = fileURLToPath(new URL('../../migrations', import.met
 /** Applies pending migrations. An advisory lock stops concurrent runs from overlapping. */
 export async function runMigrations(config: DatabaseConfig, logger: Logger): Promise<string[]> {
   const applied = await runner({
-    databaseUrl: toClientConfig(config),
+    // A schema change waiting for a table lock blocks every later query on that table.
+    // Giving up keeps the API responsive, and the migration can be run again.
+    databaseUrl: { ...toClientConfig(config), lock_timeout: 5_000 },
     dir: migrationsDirectory,
     direction: 'up',
     migrationsTable: 'schema_migrations',
