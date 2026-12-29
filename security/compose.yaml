@@ -20,9 +20,19 @@ services:
       - --config=p/nodejs
       - --config=p/dockerfile
       - --config=p/github-actions
+      # Rules of this project (ADR-013). The examples in the same folder are bad on purpose.
+      - --config=security/policies/terraform.yaml
+      - --config=security/policies/workflows.yaml
+      - --exclude=security/policies
       - --metrics=off
       - --error
     volumes: ['..:/src:ro']
+
+  # Checks that our own rules report the bad examples and accept the good ones.
+  policy-tests:
+    image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+    command: ['semgrep', 'scan', '--test', '--metrics=off', '/policies']
+    volumes: ['./policies:/policies:ro']
 
   # Known vulnerabilities and secrets in the final image. First save the image:
   #   docker save cloud-devsecops-api:local --output security/.work/image.tar
@@ -39,6 +49,20 @@ services:
       - --no-progress
     volumes:
       - ./.work:/work:ro
+      - trivy-cache:/root/.cache/trivy
+
+  # Lists everything inside the saved image (software bill of materials) in
+  # .work/sbom.cdx.json, to find out later whether a new vulnerability affects it.
+  sbom:
+    image: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    command:
+      - image
+      - --input=/work/image.tar
+      - --format=cyclonedx
+      - --output=/work/sbom.cdx.json
+      - --no-progress
+    volumes:
+      - ./.work:/work
       - trivy-cache:/root/.cache/trivy
 
   # Insecure settings in Terraform and the Dockerfile.
