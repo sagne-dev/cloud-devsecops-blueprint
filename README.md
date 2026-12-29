@@ -9,8 +9,9 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 | Sample API, migrations and tests | Implemented and locally tested |
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
-| Terraform: state bucket, network, security groups | Written and locally validated. Not cloud-tested |
-| Terraform: database, compute, environments | Planned |
+| Limited database user for the API | Implemented and locally tested |
+| Terraform: state bucket, network, security groups, image registry, database | Written and locally validated. Not cloud-tested |
+| Terraform: compute, environments | Planned |
 | Staging deployment | Planned |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |
 
@@ -170,6 +171,10 @@ Build the image, start PostgreSQL, apply migrations, then start the API on port 
 docker compose --profile app up --detach --build --wait
 ```
 
+If the build fails with `invalid file request Dockerfile`, the project is in a OneDrive folder and Docker cannot read OneDrive's cloud-backed files. Move the project outside OneDrive, for example to `C:\dev`.
+
+Here the API runs as a limited database user, as planned for AWS. The migration step creates that user (ADR-009). `npm run dev` uses the owner instead, to keep setup simple.
+
 Follow the API logs (Ctrl+C stops following, not the API):
 
 ```powershell
@@ -188,7 +193,7 @@ Stop everything and keep the data:
 docker compose --profile app down
 ```
 
-To run the image elsewhere, supply the `DB_*` settings from `app/.env.example` as environment variables. Apply migrations first by running the same image with the command `dist/database/migrate.js`.
+To run the image elsewhere, supply the `DB_*` settings from `app/.env.example` as environment variables. Apply migrations first by running the same image with the command `dist/database/migrate.js`. To create the limited user as well, run that step as the database owner with `APP_DB_USER` and `APP_DB_PASSWORD` set.
 
 ## Security scans
 

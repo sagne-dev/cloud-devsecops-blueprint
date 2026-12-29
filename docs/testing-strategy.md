@@ -111,3 +111,24 @@ Not yet tested:
 
 - Whether AWS accepts the configuration. A mocked provider cannot show this.
 - A plan against a real account, moving state into the bucket, locking, and state recovery.
+
+### Phase 4b: database user, registry and database modules (2026-12-28)
+
+Environment: PostgreSQL 17 in Docker; Terraform 1.17.3 with the AWS provider mocked. No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| Unit and integration tests | 32 and 25 passed |
+| Limited user: can read and write notes; cannot drop, alter, truncate or create tables, read migration history, or create users | Pass |
+| New tables and a changed password after running migrations again | Pass |
+| Compose: API connected as `app_runtime`, created and listed notes | Pass |
+| `scripts/verify-image.mjs` | Pass |
+| Terraform module tests | Pass. 3 registry, 8 database |
+| Same tests against deliberately insecure copies | Fail, as intended |
+| Trivy configuration scan and Semgrep | Pass, with no new exceptions |
+
+Not yet tested:
+
+- Whether AWS accepts the configuration, and whether the migration step works as the RDS owner.
+- TLS between the API and RDS. The image does not contain the RDS certificate bundle yet.
+- Restoring a backup, and changing the application password on AWS.

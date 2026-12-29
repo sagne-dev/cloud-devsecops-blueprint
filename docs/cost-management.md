@@ -10,6 +10,7 @@ Cloud cost varies by region, usage, service configuration, data transfer, and pr
 - Cloud testing uses AWS free plan credits, if the account qualifies, and staging is destroyed after each test.
 - Stay on the AWS free plan. Do not upgrade to the paid plan: usage beyond the credits is charged there.
 - Terms checked 2026-12-26: [AWS free plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html). Check again before opening an account.
+- Free plan accounts may restrict RDS sizes and backup retention. Check this before the first apply.
 - See ADR-006 for the design trade-offs.
 
 ## Cost-sensitive resources
