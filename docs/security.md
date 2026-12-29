@@ -13,6 +13,7 @@ Protect cloud credentials, application secrets, user data, deployment permission
 | Malicious dependency | Lockfiles, dependency scanning, review and updates |
 | Vulnerable container | Minimal image, non-root user, Trivy scan |
 | Secret committed to Git | Gitleaks, secret rotation procedure |
+| Compromised API or SQL injection | Parameterized SQL, limited database user (ADR-009) |
 | Public database exposure | Private subnets, restrictive security groups, no public IP |
 | Unauthorized deployment | Protected branches and GitHub Environments |
 | Sensitive logs | Redaction, structured logging, restricted log access |
@@ -45,13 +46,14 @@ Protect cloud credentials, application secrets, user data, deployment permission
 - Parameterized SQL, a 64 KB body limit, and database query timeouts.
 - `helmet` headers. No CORS headers are sent, so browsers block cross-origin reads.
 - Database TLS with full verification by default. Only an explicit `DB_SSL_MODE=disable` turns it off.
+- The API can run as a database user that cannot change the schema or manage users. Compose uses it; `npm run dev` does not.
 - Request headers, bodies and query strings are not logged. Database error details are dropped because they can contain row data.
 
 ### Known gaps
 
 - The API has **no authentication or rate limiting**. Anyone who can reach it can create notes, so do not expose it publicly.
 - Log redaction matches known field names only. It does not detect secrets inside free text.
-- The local database password in `compose.yaml` is intentionally public and works only on `127.0.0.1`.
+- The local database passwords in `compose.yaml` are intentionally public and work only on `127.0.0.1`.
 
 ## Container controls
 
@@ -118,6 +120,11 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - Security groups allow one path: allowed clients → load balancer → application → database. The database has no outbound rules.
 - Unencrypted HTTP is rejected for ranges wider than /24, so staging cannot be opened to the internet by mistake.
 - Database subnets have no internet route, and the default security group has no rules.
+- RDS: private, encrypted, TLS required, backups cannot be turned off. No database password is stored in the Terraform state.
+- ECR: image tags cannot be overwritten, and images are scanned when pushed.
+- **Gap:** ECR, RDS and Secrets Manager use AWS-managed keys. They are free, but key access cannot be restricted separately.
+- **Gap:** PostgreSQL logs are not sent to CloudWatch, because ingestion is billed.
+- **Gap:** The application's database password is not rotated automatically.
 - **Gap:** VPC Flow Logs are not enabled, because of their cost. Network connections would leave no record during an investigation.
 
 ## Security verification

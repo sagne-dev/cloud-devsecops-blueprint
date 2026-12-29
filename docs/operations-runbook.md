@@ -37,6 +37,15 @@ Do not assume rolling back an application image reverses a database migration.
 - Restore into an isolated target where possible.
 - Verify schema and application compatibility before switching traffic.
 
+## Change the application's database password
+
+Not tested on AWS. Expect a short interruption, because running tasks keep using the old password.
+
+1. Increase `application_password_version` by one, then review and apply the plan with approval.
+2. Run the migration task. It gives the database user the new password.
+3. Immediately force a new ECS deployment, so the API reads the new secret.
+4. Check `/ready`.
+
 ## Teardown
 
 - Confirm environment, account, and region.

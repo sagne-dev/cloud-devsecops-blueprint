@@ -103,6 +103,17 @@ Outbound options for private application subnets:
 
 A free S3 gateway endpoint is always created, because ECR stores image layers in S3.
 
+### Database and registry
+
+| Setting | Value |
+|---|---|
+| PostgreSQL | Version 17, private subnets, no public address, TLS required, storage encrypted |
+| Credentials | Owner for migrations, limited user for the API (ADR-009) |
+| Backups | 7 to 35 days. Disposable environments may use 1 day |
+| Images | Tags cannot be reused. The newest 10 images are kept for rollback |
+
+Both modules have a `disposable` setting. `true` lets Terraform delete everything at once, for short-lived staging. `false` turns on deletion protection and takes a final snapshot.
+
 State:
 - Use a dedicated bootstrap step for the remote state bucket and locking mechanism.
 - Enable encryption, versioning, and restrictive access on the state bucket.
@@ -133,7 +144,7 @@ flowchart LR
 - `app.ts` builds the Express app; `server.ts` connects real dependencies and handles startup and shutdown.
 - Dependencies are passed in explicitly. There is no global state.
 - All errors go through one handler and return `{ "error": { code, message, details, requestId } }`.
-- Migrations run as a separate step before deployment, using `dist/database/migrate.js`.
+- Migrations run as a separate step before deployment, using `dist/database/migrate.js`. The step also prepares the limited database user that the API runs as (ADR-009).
 
 ## 9. Mermaid overview
 
