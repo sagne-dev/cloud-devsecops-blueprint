@@ -99,6 +99,11 @@ Delivered in four reviewable parts:
 
 **Exit criteria:** operational procedures tested or clearly marked untested.
 
+**Status:** Written 2026-12-29. The exit criterion is met by marking: backup, restore and migration compatibility were tested on local PostgreSQL; everything that needs AWS is marked untested. Still open:
+
+- Test rollback in staging.
+- Restore an RDS backup, and confirm that alarm emails arrive.
+
 ## Phase 7 — Optional advanced capabilities
 
 - Cloudflare DNS/WAF/rate limiting.
