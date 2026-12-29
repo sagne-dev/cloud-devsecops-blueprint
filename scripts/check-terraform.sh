@@ -15,7 +15,16 @@ data_root="$HOME/.terraform-data/cloud-devsecops"
 
 terraform fmt -check -recursive -diff
 
-for directory in bootstrap modules/*/; do
+# Two environments with the same state file would overwrite each other's resources.
+for directory in environments/*/; do
+  name="$(basename "$directory")"
+  if ! grep -Eq "^ *key += \"$name/terraform.tfstate\"$" "$directory/backend.tf"; then
+    echo "$directory/backend.tf must use the state key $name/terraform.tfstate" >&2
+    exit 1
+  fi
+done
+
+for directory in bootstrap modules/*/ environments/*/; do
   directory="${directory%/}"
   echo "== $directory"
   export TF_DATA_DIR="$data_root/$directory"
