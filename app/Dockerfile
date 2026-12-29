@@ -23,6 +23,8 @@ COPY package.json ./
 COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY migrations ./migrations
+# Lets the API verify RDS servers. Used when DB_SSL_CA_PATH points to it.
+COPY certs ./certs
 
 # Numeric, so platforms can verify that it is not root.
 USER 65532:65532

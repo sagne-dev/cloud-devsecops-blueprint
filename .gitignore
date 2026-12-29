@@ -9,6 +9,8 @@ coverage/
 .env.*
 !.env.example
 *.pem
+# Public certificates that identify RDS servers, not a secret.
+!app/certs/rds-global-bundle.pem
 *.key
 
 # Terraform (state and plans can contain secrets; .terraform.lock.hcl IS committed)

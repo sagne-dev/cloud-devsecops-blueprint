@@ -41,7 +41,7 @@ async function checkUser() {
 
 async function checkContents() {
   const files = await evaluate('fs.readdirSync("/app").sort()');
-  assert.deepEqual(files, ['dist', 'migrations', 'node_modules', 'package.json']);
+  assert.deepEqual(files, ['certs', 'dist', 'migrations', 'node_modules', 'package.json']);
 
   const packages = await evaluate('fs.readdirSync("/app/node_modules")');
   for (const name of ['typescript', 'vitest', 'eslint']) {
