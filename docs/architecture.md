@@ -55,8 +55,8 @@ Written, not cloud-tested. ADR-011 explains the choices.
 
 1. Someone starts the **Deploy staging** workflow on `main`.
 2. The workflow checks that CI passed for that commit.
-3. A job without AWS access builds, verifies and scans the image.
-4. The deployment job gets a GitHub OIDC token. AWS checks its repository, environment and branch, then grants the restricted role (ADR-003).
+3. The image comes from that CI run. The workflow verifies its signature (ADR-013).
+4. The job gets a GitHub OIDC token. AWS checks its repository, environment and branch, then grants the restricted role (ADR-003).
 5. The image is pushed to ECR, tagged with the commit SHA.
 6. The migration task runs with the new image. If it fails, the API is not changed.
 7. The ECS service is updated. The workflow succeeds only if the new version is running, and fails if ECS rolled back.
@@ -202,7 +202,7 @@ sequenceDiagram
   participant ECR
   participant ECS
   Dev->>GH: Start "Deploy staging" on main
-  GH->>GH: Check that CI passed, then build and scan the image
+  GH->>GH: Check that CI passed, get its image and verify the signature
   Note over GH: No AWS access until here
   GH->>AWS: Signed GitHub token
   AWS-->>GH: Credentials that expire

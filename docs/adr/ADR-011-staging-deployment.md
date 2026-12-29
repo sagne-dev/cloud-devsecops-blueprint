@@ -1,7 +1,7 @@
 # ADR-011: Deploy staging by hand with a small script
 
 - Status: Accepted (not cloud-tested)
-- Date: 2026-12-29
+- Date: 2026-12-29. Changed the same day by ADR-013: the image now comes from CI
 
 ## Context
 
@@ -11,7 +11,7 @@ A deployment pushes an image, runs migrations, then updates the API. It needs AW
 
 - **Started by hand, from `main` only.** Deploying on every merge would fail whenever staging does not exist.
 - **CI must have passed for the same commit.** The workflow checks this itself, so it does not depend on branch protection.
-- **Three jobs, and only the last can reach AWS.** The build runs third-party code, so it hands over a scanned image and never gets a token.
+- **Two jobs, and only the last can reach AWS.** Building runs third-party code, so CI does it without AWS access. The deployment takes the finished image from CI and verifies its signature (ADR-013).
 - **`scripts/deploy-ecs.mjs` controls ECS** through the AWS CLI, which GitHub's runners already include. The logic has unit tests with an imitation of ECS. The alternative, AWS's own GitHub Actions, would add dependencies.
 - **Success means the new version is running.** The usual `aws ecs wait services-stable` also succeeds after an automatic rollback, so the script follows the new version instead.
 - **Application logs are not printed**, because workflow logs in this repository are public.

@@ -36,7 +36,7 @@ terraform apply staging.tfplan
 With `desired_count = 0` this starts no API tasks. Next:
 
 1. Connect GitHub, as described below.
-2. Run the **Deploy staging** workflow. It pushes the image and runs the migrations, which also create the API's database user. It warns that no API task is running; that is expected here.
+2. Run the **Deploy staging** workflow. It takes the image that CI built and signed for this commit, pushes it and runs the migrations, which also create the API's database user. It warns that no API task is running; that is expected here.
 3. Set `desired_count = 1`, then plan and apply again.
 4. Run the workflow again. The API now starts from the image that was pushed, and the workflow verifies it.
 5. Open `http://<load_balancer_dns_name>/ready` from an allowed address.

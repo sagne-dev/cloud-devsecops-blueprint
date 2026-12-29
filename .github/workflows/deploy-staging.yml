@@ -18,66 +18,40 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      checks: read
+      actions: read
+    outputs:
+      ci-run: ${{ steps.ci.outputs.run }}
     steps:
-      - name: Check this commit
+      - name: Find the CI run of this commit
+        id: ci
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-            -f check_name='CI passed' -f filter=latest \
-            --jq '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion == "success")] | length')
-          if [ "$passed" -eq 0 ]; then
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+            --branch main --event push --status success --limit 1 \
+            --json databaseId --jq '.[].databaseId')
+          if [ -z "$run" ]; then
             echo '::error::CI has not passed for this commit.'
             exit 1
           fi
-
-  # Runs third-party build code, so it gets no AWS access.
-  build:
-    name: Build, verify and scan image
-    needs: check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    env:
-      IMAGE: cloud-devsecops-api:${{ github.sha }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: app/package.json
-      - run: docker build --tag "$IMAGE" app
-      - run: node scripts/verify-image.mjs "$IMAGE"
-      - name: Save image
-        run: |
-          mkdir -p security/.work
-          docker save "$IMAGE" --output security/.work/image.tar
-      - run: docker compose -f security/compose.yaml run --rm trivy
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: image
-          path: security/.work/image.tar
-          include-hidden-files: true # .work is a hidden folder.
-          if-no-files-found: error
-          retention-days: 1
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy to staging
-    needs: build
+    needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     environment: staging
     permissions:
       contents: read
       id-token: write # Lets this job request the token that AWS exchanges for the role.
+      actions: read # To download the image from the CI run.
+      attestations: read
     env:
       AWS_REGION: us-east-1
       # Terraform gives the cluster and the image repository the same name.
       ENVIRONMENT_NAME: cloud-devsecops-staging
-      IMAGE: cloud-devsecops-api:${{ github.sha }}
+      IMAGE: cloud-devsecops-api:ci # The name that CI gave the image.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +63,13 @@ jobs:
         with:
           name: image
           path: ${{ runner.temp }}
+          run-id: ${{ needs.check.outputs.ci-run }}
+          github-token: ${{ github.token }}
+      # Before AWS access, so that an unknown image never gets near it.
+      - name: Verify that CI built this image from this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-signature.sh "$RUNNER_TEMP/image.tar" "$GITHUB_SHA"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           # Not an access key. It is stored as a secret to keep the account ID out of public logs.
