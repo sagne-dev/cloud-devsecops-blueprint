@@ -155,3 +155,19 @@ Not yet tested:
 - Anything on AWS, including startup, health checks, automatic rollback and logs.
 - That Terraform leaves the version chosen by a deployment alone. A mocked provider cannot show this.
 - A connection to a real RDS server.
+
+### Phase 4d: staging and production environments (2026-12-29)
+
+Environment: Terraform 1.17.3 with the AWS provider mocked. No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| `scripts/check-terraform.sh` on all ten configurations | Pass. 39 tests, of which 3 environment module, 1 staging and 3 production |
+| Staging and production use different state files | Pass. A copied state key is rejected |
+| Production without a certificate, or with a single task | Rejected, as intended |
+| Trivy configuration scan | Pass, with one new documented exception (AWS-0054) |
+
+Not yet tested:
+
+- `terraform plan` against a real account. Phase 4 asks for a reviewed plan, so that exit criterion is still open.
+- The steps in `terraform/environments/README.md`, including the migration command and destroying staging.

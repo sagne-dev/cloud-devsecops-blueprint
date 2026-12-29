@@ -1,6 +1,6 @@
 # ADR-006: Design staging for a zero-dollar budget
 
-- Status: Accepted (not yet implemented or cloud-tested)
+- Status: Accepted (Terraform written, not cloud-tested)
 - Date: 2026-12-26
 
 ## Context

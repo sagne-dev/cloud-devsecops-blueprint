@@ -1,6 +1,6 @@
 # ADR-004: Implement and validate staging before production
 
-- Status: Accepted (not yet implemented)
+- Status: Accepted (Terraform written, not deployed)
 - Date: 2026-12-26
 
 ## Context

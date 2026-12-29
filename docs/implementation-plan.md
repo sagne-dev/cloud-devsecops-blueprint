@@ -67,6 +67,7 @@ Delivered in four reviewable parts:
 - **4c Compute:** ECS cluster/task/service with deployment rollback, ALB, CloudWatch logs, and the RDS certificates in the image.
   Status: written, validated and tested with a mocked provider. Verified database encryption works locally. Not cloud-tested.
 - **4d Environments:** staging and production roots with separate state/configuration.
+  Status: written, validated and tested with a mocked provider. A plan against a real account is still open, because it needs an AWS account.
 
 **Exit criteria:** `terraform fmt -check`, `terraform validate`, and reviewed plan pass. Apply only after approval.
 

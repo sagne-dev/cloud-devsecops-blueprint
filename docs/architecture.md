@@ -81,6 +81,8 @@ Production deployment requires a protected GitHub Environment with a human appro
 
 Use reusable modules under `terraform/modules/` and separate environment roots under `terraform/environments/`.
 
+`modules/environment` connects the other modules. Staging and production both use it and pass only their own settings, so they cannot drift apart by accident. Each has its own state file, network range and registry. `terraform/environments/README.md` compares them.
+
 Each module should expose only necessary inputs and outputs. Apply consistent tags and validations. Avoid hidden dependencies and broad IAM policies.
 
 ### Network layout
