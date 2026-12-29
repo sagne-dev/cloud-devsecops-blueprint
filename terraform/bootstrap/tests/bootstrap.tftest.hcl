@@ -33,6 +33,13 @@ run "state_is_protected" {
   }
 }
 
+run "github_tokens_are_meant_for_aws" {
+  assert {
+    condition     = join(",", aws_iam_openid_connect_provider.github.client_id_list) == "sts.amazonaws.com"
+    error_message = "Only tokens issued for AWS may be accepted."
+  }
+}
+
 run "rejects_invalid_account_id" {
   command = plan
 

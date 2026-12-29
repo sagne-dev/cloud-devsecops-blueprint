@@ -1,8 +1,8 @@
 # Terraform state bootstrap
 
-Creates one encrypted, versioned S3 bucket for Terraform state. Run it once per AWS account, before anything else.
+Creates what every environment in the account shares: an encrypted, versioned S3 bucket for Terraform state, and the identity provider that lets AWS verify GitHub Actions tokens. Run it once per AWS account, before anything else.
 
-> **Not cloud-tested.** Creating the bucket needs an AWS account and explicit approval. Do not run `apply` until then.
+> **Not cloud-tested.** Applying it needs an AWS account and explicit approval. Do not run `apply` until then.
 
 ## Why it is separate
 
@@ -19,7 +19,7 @@ terraform init
 terraform plan -out bootstrap.tfplan
 ```
 
-Review the plan. It must only create S3 resources in the account you expect. After approval:
+Review the plan. It must only create S3 resources and one IAM identity provider, in the account you expect. An account can have only one provider for GitHub: if it already exists, import it instead. After approval:
 
 ```powershell
 terraform apply bootstrap.tfplan
@@ -49,7 +49,7 @@ terraform init -migrate-state
 
 - Each configuration has its own key: `bootstrap/`, `staging/` and `production/`, each followed by `terraform.tfstate`.
 - **Locking** uses S3 itself (`use_lockfile`). No DynamoDB table is needed.
-- **State can contain secrets.** Anyone who can read it can read them. In Phase 5, limit each deployment role to its own key.
+- **State can contain secrets.** Anyone who can read it can read them. The GitHub deployment roles have no access to it, because deployments do not run Terraform.
 
 ## Recovery
 
