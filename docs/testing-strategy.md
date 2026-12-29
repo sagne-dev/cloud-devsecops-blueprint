@@ -216,3 +216,24 @@ Not yet tested:
 - Restoring an RDS backup, switching to it, and updating the Terraform state afterwards.
 - Automatic and manual rollback in staging. This needs an AWS account.
 - The commands and log searches in the runbook that use AWS, and the incident steps.
+
+### Phase 8: documentation (2026-12-29)
+
+Environment: Windows 11, PowerShell, Docker Desktop, Node 24. No AWS account was used. No application or Terraform code changed.
+
+| Check | Result |
+|---|---|
+| README followed on a fresh clone outside OneDrive, including the Docker build | Pass. A note was created and listed |
+| Database steps in `docs/demo.md` | Pass. Deleting the table is refused; without a database `/health` returns 200 and `/ready` 503 |
+| All five Mermaid diagrams | Render without errors |
+| Files named in the documentation | All exist |
+| Prices in `docs/cost-management.md` | Compared with AWS's published prices. Not compared with a bill |
+| Unit and integration tests | 45 and 26 passed |
+| Deployment script tests | 8 passed |
+| `scripts/check-terraform.sh` on all twelve configurations | Pass. 50 tests |
+| Gitleaks, Semgrep, npm audit, both Trivy scans and `scripts/verify-image.mjs` | Pass |
+
+Not yet tested:
+
+- The AWS parts of `docs/setup.md` and `docs/teardown.md`.
+- Following the guides on macOS or Linux.
