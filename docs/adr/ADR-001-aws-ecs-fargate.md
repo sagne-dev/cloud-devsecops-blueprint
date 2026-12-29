@@ -1,6 +1,6 @@
 # ADR-001: Use AWS ECS Fargate for the sample workload
 
-- Status: Accepted (not yet implemented)
+- Status: Accepted (Terraform written, not cloud-tested)
 - Date: 2026-12-26
 
 ## Context

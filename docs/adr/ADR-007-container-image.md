@@ -20,5 +20,5 @@ The image needs Node.js and the compiled application, and nothing else. Every ex
 
 - There is no shell for debugging inside the container. Use logs, or run a one-off Node command.
 - Pinned digests do not receive security fixes until someone updates them. Phase 3 should automate update proposals.
-- ECS ignores the Docker `HEALTHCHECK`, so Phase 4 must repeat the command in the task definition.
+- ECS ignores the Docker `HEALTHCHECK`, so the ECS task definition repeats the command. Change both together.
 - Alpine was considered. It is smaller to download, but includes a shell and package manager and uses a different C library from most Node.js builds.

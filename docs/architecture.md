@@ -31,7 +31,7 @@ This is a reference blueprint, not a claim that every deployment is automaticall
 4. The ALB forwards requests to healthy ECS tasks.
 5. The API validates input and executes business logic.
 6. The API accesses PostgreSQL through private networking.
-7. ECS injects runtime secrets when a task starts, using the task **execution** role. The application does not call Secrets Manager itself.
+7. ECS injects runtime secrets when a task starts, using the task **execution** role. The application does not call Secrets Manager itself, so it has no task role.
 8. Application logs and metrics are sent to CloudWatch.
 
 ## 4. Delivery flow
@@ -114,6 +114,18 @@ A free S3 gateway endpoint is always created, because ECR stores image layers in
 
 Both modules have a `disposable` setting. `true` lets Terraform delete everything at once, for short-lived staging. `false` turns on deletion protection and takes a final snapshot.
 
+### Load balancer and compute
+
+| Setting | Value |
+|---|---|
+| Listener | HTTPS (TLS 1.2 or newer) with a certificate, otherwise HTTP on port 80 for restricted staging |
+| Tasks | Fargate, 0.25 CPU and 512 MB by default, Linux x86-64 |
+| Deployments | New tasks start first; automatic rollback when they fail (ADR-010) |
+| Container | Non-root, read-only filesystem, no Linux capabilities, no AWS credentials |
+| Logs | One CloudWatch group per environment, with separate `api` and `migrate` streams |
+
+With HTTPS, port 80 is closed instead of redirecting. Traffic between the load balancer and the tasks is unencrypted HTTP inside the VPC.
+
 State:
 - Use a dedicated bootstrap step for the remote state bucket and locking mechanism.
 - Enable encryption, versioning, and restrictive access on the state bucket.
@@ -125,7 +137,7 @@ State:
 ## 7. Reliability and deployment strategy
 
 - Configure ALB and ECS health checks against `/health`. Use `/ready` to verify deployments, not to restart containers (ADR-005).
-- Set ECS deployment circuit breaker/rollback where appropriate.
+- The ECS circuit breaker rolls back failed deployments (ADR-010).
 - Use immutable image tags (commit SHA or digest), not `latest`.
 - Set minimum healthy task capacity appropriate to the chosen deployment strategy.
 - Ensure database migrations are backward-compatible across rolling deployments.

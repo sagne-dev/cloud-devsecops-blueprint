@@ -9,6 +9,8 @@
 - Confirm database migration compatibility and backup status.
 - Confirm approval for production.
 
+For a new environment, follow the order in ADR-010: the image and migrations come before the first API task.
+
 ## Deployment verification
 
 - Confirm ECS service reaches steady state.
@@ -22,6 +24,7 @@
 ## Failed deployment
 
 - Stop further promotion.
+- Check whether ECS already rolled back by itself (ADR-010).
 - Inspect GitHub Actions logs and ECS service events.
 - Identify whether failure is image, configuration, permission, networking, or database related.
 - Roll back to the last known-good immutable image if appropriate.
@@ -45,6 +48,16 @@ Not tested on AWS. Expect a short interruption, because running tasks keep using
 2. Run the migration task. It gives the database user the new password.
 3. Immediately force a new ECS deployment, so the API reads the new secret.
 4. Check `/ready`.
+
+## Update the RDS certificates
+
+`app/certs/rds-global-bundle.pem` contains Amazon's public RDS certificates. Update it when AWS announces new ones. If the server's certificate is not covered, the API cannot connect.
+
+```powershell
+Invoke-WebRequest https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -OutFile app/certs/rds-global-bundle.pem
+```
+
+Review the change, then deploy a new image before RDS switches certificates.
 
 ## Teardown
 
