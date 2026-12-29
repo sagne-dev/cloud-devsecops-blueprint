@@ -10,8 +10,8 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
 | Limited database user for the API | Implemented and locally tested |
-| Terraform: state bucket, network, security groups, image registry, database | Written and locally validated. Not cloud-tested |
-| Terraform: compute, environments | Planned |
+| Terraform: state bucket, network, security groups, image registry, database, load balancer, ECS | Written and locally validated. Not cloud-tested |
+| Terraform: staging and production environments | Planned |
 | Staging deployment | Planned |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |
 
@@ -69,6 +69,7 @@ This is the target layout. Folders for later phases do not exist yet.
 │   │   ├── repositories/
 │   │   ├── database/
 │   │   └── utils/
+│   ├── certs/
 │   ├── migrations/
 │   ├── tests/
 │   ├── .dockerignore

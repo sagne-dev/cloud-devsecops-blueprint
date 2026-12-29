@@ -64,7 +64,8 @@ Delivered in four reviewable parts:
   Status: written, validated and tested with a mocked provider. Not cloud-tested.
 - **4b Data:** ECR, RDS in private subnets, Secrets Manager, and a limited database user for the application.
   Status: the database user works on local PostgreSQL. The Terraform code is written, validated and tested with a mocked provider. Not cloud-tested.
-- **4c Compute:** ECS cluster/task/service with deployment rollback, ALB, CloudWatch logs. Also add the RDS certificate bundle to the image, so the API can verify the database.
+- **4c Compute:** ECS cluster/task/service with deployment rollback, ALB, CloudWatch logs, and the RDS certificates in the image.
+  Status: written, validated and tested with a mocked provider. Verified database encryption works locally. Not cloud-tested.
 - **4d Environments:** staging and production roots with separate state/configuration.
 
 **Exit criteria:** `terraform fmt -check`, `terraform validate`, and reviewed plan pass. Apply only after approval.

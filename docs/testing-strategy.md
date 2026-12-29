@@ -132,3 +132,26 @@ Not yet tested:
 - Whether AWS accepts the configuration, and whether the migration step works as the RDS owner.
 - TLS between the API and RDS. The image does not contain the RDS certificate bundle yet.
 - Restoring a backup, and changing the application password on AWS.
+
+### Phase 4c: load balancer, ECS and database encryption (2026-12-28)
+
+Environment: Terraform 1.17.3 with the AWS provider mocked; Docker with PostgreSQL 17. No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| Terraform module tests | Pass. 4 load balancer, 4 compute |
+| Same tests against deliberately insecure copies | Fail, as intended |
+| Trivy configuration scan | Pass, with one new documented exception (AWS-0053) |
+| Final image: Trivy scan and `scripts/verify-image.mjs` | Pass |
+| Image connects to PostgreSQL over TLS with a trusted certificate | Pass |
+| Same, but the server name does not match its certificate | Refused, as intended |
+| Same, but the server is not signed by an Amazon RDS certificate | Refused, as intended |
+| Unit and integration tests | 32 and 25 passed |
+
+The TLS checks were done by hand with a temporary certificate authority. They are not part of CI.
+
+Not yet tested:
+
+- Anything on AWS, including startup, health checks, automatic rollback and logs.
+- That Terraform leaves the version chosen by a deployment alone. A mocked provider cannot show this.
+- A connection to a real RDS server.
