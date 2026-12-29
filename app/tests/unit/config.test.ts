@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig } from '../../src/config/config.ts';
+import { ConfigError, loadApplicationCredentials, loadConfig } from '../../src/config/config.ts';
 
 const valid = { DB_HOST: 'db', DB_NAME: 'app', DB_USER: 'app', DB_PASSWORD: 'secret-value' };
 
@@ -35,5 +35,22 @@ describe('loadConfig', () => {
     expect(load).toThrow(ConfigError);
     expect(load).toThrow(new RegExp(name));
     expect(load).not.toThrow(/secret-value/);
+  });
+});
+
+describe('loadApplicationCredentials', () => {
+  it('is optional', () => {
+    expect(loadApplicationCredentials({})).toBeUndefined();
+  });
+
+  it('returns both values', () => {
+    expect(loadApplicationCredentials({ APP_DB_USER: 'api', APP_DB_PASSWORD: 'x' })).toEqual({
+      user: 'api',
+      password: 'x',
+    });
+  });
+
+  it('rejects an incomplete pair', () => {
+    expect(() => loadApplicationCredentials({ APP_DB_USER: 'api' })).toThrow(/APP_DB_PASSWORD/);
   });
 });
