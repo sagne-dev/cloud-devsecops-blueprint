@@ -13,6 +13,8 @@ coverage/
 
 # Terraform (state and plans can contain secrets; .terraform.lock.hcl IS committed)
 **/.terraform/
+# Modules are libraries: only configurations that get applied pin exact providers.
+terraform/modules/**/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
