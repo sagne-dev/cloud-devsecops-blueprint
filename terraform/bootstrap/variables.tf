@@ -40,3 +40,24 @@ variable "noncurrent_version_retention_days" {
     error_message = "Keep replaced state versions for at least 30 days."
   }
 }
+
+variable "budget_email" {
+  description = "Address that receives spending warnings."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.budget_email))
+    error_message = "Enter one email address."
+  }
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly spending, before credits, that counts as too much."
+  type        = number
+  default     = 5
+
+  validation {
+    condition     = var.monthly_budget_usd > 0
+    error_message = "The budget must be more than zero."
+  }
+}

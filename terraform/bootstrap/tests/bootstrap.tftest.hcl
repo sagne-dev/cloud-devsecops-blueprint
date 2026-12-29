@@ -4,6 +4,7 @@ mock_provider "aws" {}
 variables {
   aws_account_id = "123456789012"
   owner          = "test"
+  budget_email   = "budget@example.com"
 }
 
 run "state_is_protected" {
@@ -58,4 +59,38 @@ run "rejects_short_retention" {
   }
 
   expect_failures = [var.noncurrent_version_retention_days]
+}
+
+run "warns_about_spending" {
+  assert {
+    condition = alltrue([
+      for warning in aws_budgets_budget.monthly.notification :
+      contains(warning.subscriber_email_addresses, "budget@example.com")
+    ])
+    error_message = "Every warning must reach the configured address."
+  }
+
+  assert {
+    condition = anytrue([
+      for warning in aws_budgets_budget.monthly.notification :
+      warning.notification_type == "ACTUAL" && warning.threshold < 100
+    ])
+    error_message = "A warning must arrive before the whole budget is spent."
+  }
+
+  assert {
+    condition     = aws_budgets_budget.monthly.cost_types[0].include_credit == false
+    error_message = "Credits must not hide spending."
+  }
+}
+
+run "rejects_invalid_budget" {
+  command = plan
+
+  variables {
+    budget_email       = "nobody"
+    monthly_budget_usd = 0
+  }
+
+  expect_failures = [var.budget_email, var.monthly_budget_usd]
 }

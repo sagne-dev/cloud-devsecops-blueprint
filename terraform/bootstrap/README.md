@@ -1,6 +1,6 @@
 # Terraform state bootstrap
 
-Creates what every environment in the account shares: an encrypted, versioned S3 bucket for Terraform state, and the identity provider that lets AWS verify GitHub Actions tokens. Run it once per AWS account, before anything else.
+Creates what every environment in the account shares: an encrypted, versioned S3 bucket for Terraform state, the identity provider that lets AWS verify GitHub Actions tokens, and a budget that warns about spending. Run it once per AWS account, before anything else.
 
 > **Not cloud-tested.** Applying it needs an AWS account and explicit approval. Do not run `apply` until then.
 
@@ -19,11 +19,13 @@ terraform init
 terraform plan -out bootstrap.tfplan
 ```
 
-Review the plan. It must only create S3 resources and one IAM identity provider, in the account you expect. An account can have only one provider for GitHub: if it already exists, import it instead. After approval:
+Review the plan. It must only create S3 resources, one IAM identity provider and one budget, in the account you expect. An account can have only one provider for GitHub: if it already exists, import it instead. After approval:
 
 ```powershell
 terraform apply bootstrap.tfplan
 ```
+
+Check in **Billing → Budgets** that the budget exists and names your address. It is free, but it only warns and can be a day late.
 
 Then create `backend.tf` with the bucket name from the output:
 
