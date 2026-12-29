@@ -41,5 +41,20 @@ services:
       - ./.work:/work:ro
       - trivy-cache:/root/.cache/trivy
 
+  # Insecure settings in Terraform and the Dockerfile.
+  trivy-config:
+    image: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    command:
+      - config
+      - --severity=HIGH,CRITICAL
+      - --exit-code=1
+      - --skip-dirs=**/.terraform
+      - /repo
+    volumes:
+      # Only what this scan reads: walking node_modules is slow on Windows.
+      - ../terraform:/repo/terraform:ro
+      - ../app/Dockerfile:/repo/app/Dockerfile:ro
+      - trivy-cache:/root/.cache/trivy
+
 volumes:
   trivy-cache:
