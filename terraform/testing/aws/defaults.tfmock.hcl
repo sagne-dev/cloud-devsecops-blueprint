@@ -23,3 +23,7 @@ mock_resource "aws_db_instance" {
     }]
   }
 }
+
+mock_resource "aws_sns_topic" {
+  defaults = { arn = "arn:aws:sns:us-east-1:000000000000:mock" }
+}
