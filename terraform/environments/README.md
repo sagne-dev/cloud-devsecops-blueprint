@@ -8,6 +8,7 @@
 | Database | One zone, 1 day of backups | Standby in a second zone, 14 days of backups |
 | Deleting it | Removes everything, including data and backups | Blocked by deletion protection |
 | Logs | 7 days | 90 days |
+| Alarm emails | Optional | Required |
 
 Both use `terraform/modules/environment`. Settings that define an environment are in its `main.tf`. Values that differ per person or deployment are in `terraform.tfvars`, which Git ignores.
 
@@ -39,6 +40,7 @@ With `desired_count = 0` this starts no API tasks. Next:
 3. Set `desired_count = 1`, then plan and apply again.
 4. Run the workflow again. The API now starts from the image that was pushed, and the workflow verifies it.
 5. Open `http://<load_balancer_dns_name>/ready` from an allowed address.
+6. If you set `alert_email`, open the confirmation link that AWS sent. Alarms are not delivered before that.
 
 ## Connect GitHub
 

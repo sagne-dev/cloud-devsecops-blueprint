@@ -127,6 +127,7 @@ Both modules have a `disposable` setting. `true` lets Terraform delete everythin
 | Deployments | New tasks start first; automatic rollback when they fail (ADR-010) |
 | Container | Non-root, read-only filesystem, no Linux capabilities, no AWS credentials |
 | Logs | One CloudWatch group per environment, with separate `api` and `migrate` streams |
+| Alarms | Eight alarms on free AWS metrics, sent by email (ADR-012) |
 
 With HTTPS, port 80 is closed instead of redirecting. Traffic between the load balancer and the tasks is unencrypted HTTP inside the VPC.
 
@@ -144,7 +145,7 @@ State:
 - The ECS circuit breaker rolls back failed deployments (ADR-010).
 - Use immutable image tags (commit SHA or digest), not `latest`.
 - Set minimum healthy task capacity appropriate to the chosen deployment strategy.
-- Ensure database migrations are backward-compatible across rolling deployments.
+- Database migrations must work with the previous API version (`docs/database-migrations.md`).
 - Document that a deployment rollback does not automatically reverse a database schema migration.
 - Test rollback in staging before describing it as supported.
 
