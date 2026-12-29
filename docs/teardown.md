@@ -20,7 +20,7 @@ The order matters:
 |---|---|---|
 | 1 | Staging | Database, backups, images and logs. Nothing can be recovered |
 | 2 | Production, if it exists | Same, except a snapshot that you take by hand first |
-| 3 | State bucket and GitHub identity | The record of what Terraform manages. It must be last: without it, Terraform cannot remove anything |
+| 3 | State bucket, GitHub identity and budget alert | The record of what Terraform manages. It must be last: without it, Terraform cannot remove anything |
 
 ### 1. Staging
 

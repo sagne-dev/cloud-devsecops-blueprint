@@ -31,7 +31,7 @@ Restoring a database (`docs/recovery.md`) creates a second one, and both are bil
 
 ## Required controls
 
-- Set a monthly AWS Budget and billing alerts.
+- Set a monthly AWS Budget and billing alerts. `terraform/bootstrap` creates one of $5 that warns by email and is free (ADR-013). It counts spending before credits. It stops nothing, and the data arrives with a delay.
 - Tag resources with `Project`, `Environment`, `Owner`, and `ManagedBy`.
 - Use small development sizes.
 - Set CloudWatch log retention intentionally.

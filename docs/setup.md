@@ -46,9 +46,9 @@ Then open a pull request with a failing test, to see that it cannot be merged.
 Follow this order. Each step needs the previous one:
 
 1. **Account:** sign up for the AWS free plan and protect the root user with MFA. Use IAM Identity Center for daily work.
-2. **Budget alert:** create one in AWS Billing before anything else exists.
+2. **Spending limit:** none exists in AWS. Plan to destroy staging the same day. Step 4 creates a warning by email.
 3. **Install the AWS CLI:** `winget install Amazon.AWSCLI`
-4. **State bucket and GitHub identity:** `terraform/bootstrap/README.md`
+4. **Budget alert, state bucket and GitHub identity:** `terraform/bootstrap/README.md`
 5. **Staging and the first deployment:** `terraform/environments/README.md`
 6. **Check:** "Deployment verification" in `docs/operations-runbook.md`
 7. **Remove it the same day:** `docs/teardown.md`
