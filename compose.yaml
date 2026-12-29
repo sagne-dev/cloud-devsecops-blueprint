@@ -8,12 +8,13 @@ x-api: &api
   build: ./app
   # Started only with `--profile app`; plain `docker compose up` runs just PostgreSQL.
   profiles: [app]
-  environment:
+  environment: &api-environment
     DB_HOST: postgres
     DB_NAME: app
-    DB_USER: app
-    DB_PASSWORD: local-dev-only
     DB_SSL_MODE: disable
+    # As in AWS, the API runs as a user that cannot change the schema.
+    DB_USER: app_runtime
+    DB_PASSWORD: local-runtime-only
   read_only: true
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
@@ -40,6 +41,13 @@ services:
   migrate:
     <<: *api
     command: ['dist/database/migrate.js']
+    environment:
+      <<: *api-environment
+      # Migrations connect as the owner, then prepare the API's user.
+      DB_USER: app
+      DB_PASSWORD: local-dev-only
+      APP_DB_USER: app_runtime
+      APP_DB_PASSWORD: local-runtime-only
     healthcheck:
       disable: true
     depends_on:
