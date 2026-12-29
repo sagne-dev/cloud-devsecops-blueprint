@@ -11,7 +11,7 @@ Start with the [demo](docs/demo.md), which takes about five minutes and needs no
 | Sample API, migrations and tests | Implemented and locally tested |
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
-| Signed image with a list of its contents (SBOM), and project policy rules | Implemented. Results are in `docs/testing-strategy.md` |
+| Signed image with a list of its contents (SBOM), and project policy rules | Implemented and working on GitHub |
 | Limited database user for the API | Implemented and locally tested |
 | Terraform: state bucket, budget alert, network, security groups, image registry, database, load balancer, ECS, alarms, deployment role, staging and production environments | Written and locally validated. Not cloud-tested |
 | Staging deployment workflow | Written. The deployment script has unit tests. Never run against AWS |

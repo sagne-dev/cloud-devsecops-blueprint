@@ -114,7 +114,12 @@ Delivered in four reviewable parts:
 
 Each advanced feature must have tests, documentation, and a cost/security review.
 
-**Status:** Not started. The phase is optional.
+**Status:** The parts that cost nothing were written 2026-12-29 (ADR-013):
+
+- Budget alert: tested without AWS.
+- Policy rules, contents list (SBOM) and signed images: working in CI.
+- Cloudflare: not started. It needs a domain.
+- Preview environments: not started. They need a budget.
 
 ## Phase 8 — Portfolio quality
 
