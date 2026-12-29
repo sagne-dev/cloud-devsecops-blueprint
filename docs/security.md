@@ -98,6 +98,7 @@ Prefer fixing a finding. If one must be accepted, suppress only that finding, ne
 | AWS-0132: state bucket uses S3-managed keys, not a customer-managed KMS key | Trivy | State is still encrypted. A customer-managed key has a monthly charge, and the budget is zero (ADR-006) | sagne-dev | 2027-06-30 |
 | AWS-0104: application may connect to any address on port 443 | Trivy | ECR, Secrets Manager and CloudWatch have no fixed addresses. Private endpoints are billed hourly. A compromised container could send data out over HTTPS | sagne-dev | 2027-06-30 |
 | AWS-0053: load balancer is public | Trivy | It is the only entrance to the API. Its security group limits who can connect | sagne-dev | 2027-06-30 |
+| AWS-0054: load balancer may use HTTP | Trivy | Staging has no domain, so it cannot get a certificate. HTTP is limited to ranges of /24 or narrower, with synthetic data (ADR-006). Production refuses to run without a certificate; the scanner cannot see that | sagne-dev | 2027-06-30 |
 
 All are suppressed in the Terraform code next to the resource. The suppression expires on the review date, and CI then fails until someone decides again.
 
@@ -123,8 +124,10 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - Database subnets have no internet route, and the default security group has no rules.
 - RDS: private, encrypted, TLS required, backups cannot be turned off. No database password is stored in the Terraform state.
 - ECR: image tags cannot be overwritten, and images are scanned when pushed.
+- Staging and production have separate state files, networks, registries, roles and secrets.
 - ECS: only the migration task can read the database owner's password, and the application has no AWS credentials. Images must use a commit SHA or digest.
 - Database connections verify the server against Amazon's RDS certificates, which are part of the image.
+- **Gap:** Staging and production would share one AWS account and one state bucket. Separate accounts isolate them better.
 - **Gap:** Load balancer access logs and Container Insights are off, because of their cost.
 - **Gap:** ECS passes secrets as environment variables. Anyone who can run code in the container can read them.
 - **Gap:** ECR, RDS and Secrets Manager use AWS-managed keys. They are free, but key access cannot be restricted separately.

@@ -35,7 +35,8 @@ resource "aws_lb_target_group" "this" {
 }
 
 # HTTPS when there is a certificate. Without one, the security module only accepts
-# HTTP from narrow address ranges (ADR-006).
+# HTTP from narrow address ranges (ADR-006). Accepted exception, see docs/security.md.
+#trivy:ignore:AWS-0054:exp:2027-06-30
 resource "aws_lb_listener" "this" {
   load_balancer_arn = aws_lb.this.arn
   port              = var.certificate_arn == null ? 80 : 443

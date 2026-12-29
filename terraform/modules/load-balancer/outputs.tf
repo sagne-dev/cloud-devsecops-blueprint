@@ -10,3 +10,8 @@ output "target_group_arn" {
   # ECS rejects a target group that no listener uses yet.
   depends_on = [aws_lb_listener.this]
 }
+
+output "port" {
+  description = "Port that clients connect to."
+  value       = aws_lb_listener.this.port
+}
