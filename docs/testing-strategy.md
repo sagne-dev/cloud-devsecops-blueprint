@@ -171,3 +171,22 @@ Not yet tested:
 
 - `terraform plan` against a real account. Phase 4 asks for a reviewed plan, so that exit criterion is still open.
 - The steps in `terraform/environments/README.md`, including the migration command and destroying staging.
+
+### Phase 5: GitHub access and staging deployment (2026-12-29)
+
+Environment: Terraform 1.17.3 with the AWS provider mocked; Node 24. No AWS account was used, nothing was applied, and the deployment workflow has never run.
+
+| Check | Result |
+|---|---|
+| `scripts/check-terraform.sh` on all eleven configurations | Pass. 44 tests, of which 4 deployment role and 4 bootstrap |
+| Role without the branch condition, with a wildcard subject, with all ECS actions, or with access to every image registry | Tests fail, as intended |
+| `node --test "scripts/*.test.mjs"` with an imitation of ECS | 8 passed: order of steps, failed migrations, rollback and timeouts |
+| `scripts/deploy-ecs.mjs` in a Linux container with a stand-in `aws` command | Pass. Fails with the AWS message when access is denied |
+| actionlint 1.7.12 on both workflows | Pass |
+| Semgrep and Trivy configuration scan | Pass, with no new exceptions |
+
+Not yet tested:
+
+- Whether AWS accepts GitHub's token and refuses other repositories, branches and environments.
+- Whether the role's permissions are sufficient. A missing one shows up only in a real deployment.
+- The workflow itself, including pushing the image, and a real rollback.

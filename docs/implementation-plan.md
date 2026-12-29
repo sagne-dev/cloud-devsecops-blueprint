@@ -83,6 +83,12 @@ Delivered in four reviewable parts:
 
 **Exit criteria:** staging deployment verified; production remains approval-gated.
 
+**Status:** Code written 2026-12-29 and tested without AWS. The exit criteria are **not met**. Still open:
+
+- Create the `staging` GitHub Environment and run a real deployment. This needs an AWS account.
+- Check that AWS refuses other branches and environments.
+- Write the production workflow and its approval gate.
+
 ## Phase 6 — Operations and resilience
 
 - Configure log retention.

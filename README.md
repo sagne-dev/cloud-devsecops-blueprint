@@ -10,8 +10,8 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 | Docker image | Implemented and locally tested |
 | CI and security scans | Implemented and passing on GitHub. `main` is not protected yet, so failures do not block merging |
 | Limited database user for the API | Implemented and locally tested |
-| Terraform: state bucket, network, security groups, image registry, database, load balancer, ECS, staging and production environments | Written and locally validated. Not cloud-tested |
-| Staging deployment | Planned |
+| Terraform: state bucket, network, security groups, image registry, database, load balancer, ECS, deployment role, staging and production environments | Written and locally validated. Not cloud-tested |
+| Staging deployment workflow | Written. The deployment script has unit tests. Never run against AWS |
 | Production deployment | Planned; will be written but not deployed (ADR-006) |
 
 ## Goals
@@ -220,6 +220,14 @@ docker compose -f security/compose.yaml run --rm trivy
 
 The first run downloads each scanner, which can take several minutes. What each scan blocks on, and how to record an exception, is in `docs/security.md`.
 
+## Check the deployment script
+
+`scripts/deploy-ecs.mjs` updates ECS. Its tests imitate AWS, so they need no account. CI runs them too:
+
+```powershell
+node --test "scripts/*.test.mjs"
+```
+
 ## Check the Terraform code
 
 Requires Terraform 1.17 (`winget install Hashicorp.Terraform`). This checks formatting, validates and tests every module and environment. It uses a mocked AWS provider, so it needs no account and creates nothing. Run it in Git Bash, WSL, Linux or macOS:
@@ -234,7 +242,7 @@ The first run downloads the AWS provider, which is several hundred megabytes. To
 docker compose -f security/compose.yaml run --rm trivy-config
 ```
 
-Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval.
+Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval. The **Deploy staging** workflow cannot work until then.
 
 ## Next steps
 
