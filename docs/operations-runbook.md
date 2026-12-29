@@ -11,6 +11,16 @@
 
 For a new environment, follow the order in ADR-010: the image and migrations come before the first API task.
 
+## Deploy to staging
+
+Not tested on AWS. Set up the environment first (`terraform/environments/README.md`).
+
+1. Wait until CI has passed on `main`.
+2. On GitHub, open **Actions → Deploy staging → Run workflow** and choose `main`.
+3. When it succeeds, open `/ready` from an allowed address. The workflow cannot do this itself (ADR-011).
+
+If the migration fails, the API still runs the previous version. The reason is in the `migrate` log stream in CloudWatch.
+
 ## Deployment verification
 
 - Confirm ECS service reaches steady state.
@@ -32,6 +42,20 @@ For a new environment, follow the order in ADR-010: the image and migrations com
 - Record the incident and corrective action.
 
 Do not assume rolling back an application image reverses a database migration.
+
+### Return to an earlier version by hand
+
+Not tested on AWS. Use this when a version started correctly but misbehaves; ECS only rolls back versions that fail to start. Check first that the earlier version works with the current database schema.
+
+List the newest versions, find the image of the one you want, then switch to it:
+
+```powershell
+aws ecs list-task-definitions --family-prefix cloud-devsecops-staging-api --sort DESC --max-items 5
+aws ecs describe-task-definition --task-definition cloud-devsecops-staging-api:<number> --query taskDefinition.containerDefinitions[0].image
+aws ecs update-service --cluster cloud-devsecops-staging --service api --task-definition cloud-devsecops-staging-api:<number>
+```
+
+Then revert the faulty commit on `main`. Otherwise the next deployment brings it back.
 
 ## Database recovery
 

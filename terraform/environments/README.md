@@ -34,20 +34,25 @@ terraform apply staging.tfplan
 
 With `desired_count = 0` this starts no API tasks. Next:
 
-1. Build the image from that commit, tag it with the same SHA, and push it to `repository_url`.
-2. Run the migration task and check that it exits with code 0. It also creates the API's database user:
-
-   ```powershell
-   $e = terraform output -json environment | ConvertFrom-Json
-   $network = $e.migration_task.network | ConvertTo-Json -Depth 5 -Compress
-   aws ecs run-task --cluster $e.cluster_name --task-definition $e.migration_task.family --launch-type FARGATE --network-configuration $network
-   ```
-
-   This needs PowerShell 7. Older versions remove the quotes from the JSON.
+1. Connect GitHub, as described below.
+2. Run the **Deploy staging** workflow. It pushes the image and runs the migrations, which also create the API's database user. It warns that no API task is running; that is expected here.
 3. Set `desired_count = 1`, then plan and apply again.
-4. Open `http://<load_balancer_dns_name>/ready` from an allowed address.
+4. Run the workflow again. The API now starts from the image that was pushed, and the workflow verifies it.
+5. Open `http://<load_balancer_dns_name>/ready` from an allowed address.
 
-Phase 5 automates steps 1 and 2.
+## Connect GitHub
+
+Do this in the repository settings on GitHub, under **Environments**:
+
+1. Create an environment named `staging`.
+2. Under **Deployment branches and tags**, allow only `main`.
+3. Add an environment **secret** named `AWS_DEPLOY_ROLE_ARN`. Its value is `deploy_role_arn` from `terraform output environment`. It is not a password; storing it as a secret keeps the account ID out of public logs.
+
+No AWS access keys are needed. If AWS refuses the role, compare the token format that GitHub uses with ADR-003:
+
+```powershell
+gh api repos/sagne-dev/cloud-devsecops-blueprint/actions/oidc/customization/sub
+```
 
 ## Destroy staging
 
