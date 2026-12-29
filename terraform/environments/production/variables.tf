@@ -39,3 +39,9 @@ variable "certificate_arn" {
     error_message = "Production requires an ACM certificate for HTTPS."
   }
 }
+
+variable "alert_email" {
+  description = "Address that receives alarms. AWS asks it to confirm first."
+  type        = string
+  nullable    = false
+}

@@ -83,6 +83,20 @@ module "compute" {
   log_retention_days = var.log_retention_days
 }
 
+module "observability" {
+  source = "../observability"
+
+  name                     = var.name
+  alert_email              = var.alert_email
+  load_balancer_arn_suffix = module.load_balancer.arn_suffix
+  target_group_arn_suffix  = module.load_balancer.target_group_arn_suffix
+  cluster_name             = module.compute.cluster_name
+  service_name             = module.compute.service_name
+  expect_running_tasks     = var.desired_count > 0
+  database_identifier      = module.database.identifier
+  database_storage_gb      = module.database.allocated_storage_gb
+}
+
 module "github_oidc" {
   source = "../github-oidc"
 

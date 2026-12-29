@@ -27,3 +27,9 @@ variable "allowed_cidrs" {
   description = "Addresses that may use staging, such as your own public IP followed by /32. Traffic is not encrypted."
   type        = set(string)
 }
+
+variable "alert_email" {
+  description = "Address that receives alarms. AWS asks it to confirm first. Null turns emails off."
+  type        = string
+  default     = null
+}

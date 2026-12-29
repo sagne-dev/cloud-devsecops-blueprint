@@ -9,6 +9,7 @@ variables {
   image_tag       = "0123456789012345678901234567890123456789"
   desired_count   = 2
   certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/test"
+  alert_email     = "alerts@example.com"
 }
 
 run "keeps_tasks_private" {

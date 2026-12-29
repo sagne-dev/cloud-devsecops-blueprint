@@ -13,6 +13,7 @@ variables {
   image_tag             = "0123456789012345678901234567890123456789"
   desired_count         = 2
   log_retention_days    = 30
+  alert_email           = "alerts@example.com"
   multi_az_database     = true
   backup_retention_days = 14
   disposable            = false

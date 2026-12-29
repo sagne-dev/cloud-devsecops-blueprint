@@ -53,6 +53,11 @@ variable "log_retention_days" {
   type        = number
 }
 
+variable "alert_email" {
+  description = "Address that receives alarms, or null."
+  type        = string
+}
+
 # --- Data
 
 variable "multi_az_database" {

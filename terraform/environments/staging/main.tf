@@ -18,6 +18,7 @@ module "environment" {
 
   image_tag     = var.image_tag
   desired_count = var.desired_count
+  alert_email   = var.alert_email
 
   # Holds synthetic data only, so nothing needs to survive.
   disposable            = true
