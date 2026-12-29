@@ -99,6 +99,7 @@ Prefer fixing a finding. If one must be accepted, suppress only that finding, ne
 | AWS-0104: application may connect to any address on port 443 | Trivy | ECR, Secrets Manager and CloudWatch have no fixed addresses. Private endpoints are billed hourly. A compromised container could send data out over HTTPS | sagne-dev | 2027-06-30 |
 | AWS-0053: load balancer is public | Trivy | It is the only entrance to the API. Its security group limits who can connect | sagne-dev | 2027-06-30 |
 | AWS-0054: load balancer may use HTTP | Trivy | Staging has no domain, so it cannot get a certificate. HTTP is limited to ranges of /24 or narrower, with synthetic data (ADR-006). Production refuses to run without a certificate; the scanner cannot see that | sagne-dev | 2027-06-30 |
+| AWS-0095: alarm notifications are not encrypted with a KMS key | Trivy | CloudWatch can only publish to an encrypted topic with a customer-managed key, which has a monthly charge. Messages contain resource names and metric values, no user data (ADR-012) | sagne-dev | 2027-06-30 |
 
 All are suppressed in the Terraform code next to the resource. The suppression expires on the review date, and CI then fails until someone decides again.
 
@@ -137,6 +138,7 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - **Gap:** ECR, RDS and Secrets Manager use AWS-managed keys. They are free, but key access cannot be restricted separately.
 - **Gap:** PostgreSQL logs are not sent to CloudWatch, because ingestion is billed.
 - **Gap:** The application's database password is not rotated automatically.
+- Alarms report outages, errors and low capacity by email. **Gap:** nothing alerts on suspicious activity, such as unusual sign-ins to AWS.
 - **Gap:** VPC Flow Logs are not enabled, because of their cost. Network connections would leave no record during an investigation.
 
 ## Security verification

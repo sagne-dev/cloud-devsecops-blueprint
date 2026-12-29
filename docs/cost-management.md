@@ -23,6 +23,12 @@ Cloud cost varies by region, usage, service configuration, data transfer, and pr
 - ECR image storage.
 - Data transfer and Cloudflare plan features.
 
+## Alarms
+
+Each environment has 8 alarms. AWS includes [10 per account for free](https://aws.amazon.com/cloudwatch/pricing/) and charges $0.10 per month for each further one (US East, checked 2026-12-29). Staging alone therefore stays within the free amount; staging and production together would not.
+
+Restoring a database (`docs/recovery.md`) creates a second one, and both are billed until one is deleted.
+
 ## Required controls
 
 - Set a monthly AWS Budget and billing alerts.
