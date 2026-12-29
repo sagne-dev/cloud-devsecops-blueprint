@@ -2,7 +2,9 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
-> **Status:** Early development. The sample API runs locally, directly or as a container, and CI checks every pull request. The Terraform code is in progress and has never been applied, and nothing has been cloud-tested. Not production-ready.
+> **Status:** The planned code is written, except for production deployment. The API, image and CI are tested. **Nothing has been deployed to AWS**: the project has no budget, so the AWS parts are tested only with imitations. Not production-ready.
+
+Start with the [demo](docs/demo.md), which takes about five minutes and needs no AWS account, or read what [does not work or is untested](docs/limitations.md).
 
 | Feature | Status |
 |---|---|
@@ -21,7 +23,7 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 - Package a sample TypeScript API with Docker.
 - Run CI checks and security scans on pull requests.
 - Authenticate GitHub Actions to AWS using OIDC and short-lived credentials.
-- Deploy to ECS Fargate using a controlled release workflow.
+- Deploy to ECS Fargate with a workflow that is started by hand.
 - Store application secrets outside source control.
 - Collect logs, metrics, and basic operational alerts.
 - Document costs, architecture decisions, recovery, and teardown.
@@ -29,31 +31,22 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 ## Target architecture
 
 ```mermaid
-flowchart TD
-  Dev[Developer] --> PR[GitHub Pull Request]
-  PR --> CI[GitHub Actions CI]
-  CI --> Checks[Lint, tests, typecheck, SAST, secret scan, image scan]
-  Checks -->|Pass and approved| OIDC[GitHub OIDC]
-  OIDC --> IAM[AWS IAM role with scoped trust]
+flowchart TB
+  PR[Pull request] --> CI[CI: tests and security scans]
+  CI -->|merge| MAIN[main]
+  MAIN -->|started by hand| DEP[Deploy staging workflow]
+  DEP -->|short-lived credentials| IAM[AWS IAM role]
   IAM --> ECR[Amazon ECR]
-  ECR --> ECS[ECS Fargate service]
-  CF[Cloudflare DNS / WAF] --> ALB[Application Load Balancer + HTTPS]
-  ALB --> ECS
+  ECR --> ECS[ECS Fargate]
+  U[Users] --> ALB[Load balancer] --> ECS
   ECS --> RDS[(RDS PostgreSQL)]
-  ECS --> SM[AWS Secrets Manager]
-  ECS --> CW[CloudWatch logs and metrics]
-  TF[Terraform] --> VPC[VPC and networking]
-  TF --> ALB
-  TF --> ECS
-  TF --> RDS
-  TF --> ECR
-  TF --> SM
-  TF --> CW
+  SM[Secrets Manager] --> ECS
+  ECS --> CW[CloudWatch logs and alarms]
 ```
 
-## Repository layout
+Terraform describes all AWS parts. Network, deployment and secret diagrams are in `docs/architecture.md`.
 
-This is the target layout. Folders for later phases do not exist yet.
+## Repository layout
 
 ```text
 .
@@ -96,6 +89,10 @@ This is the target layout. Folders for later phases do not exist yet.
 │   └── compose.yaml
 ├── docs/
 │   ├── architecture.md
+│   ├── setup.md
+│   ├── teardown.md
+│   ├── demo.md
+│   ├── limitations.md
 │   ├── implementation-plan.md
 │   ├── requirements.md
 │   ├── security.md
@@ -104,6 +101,7 @@ This is the target layout. Folders for later phases do not exist yet.
 │   ├── recovery.md
 │   ├── database-migrations.md
 │   ├── cost-management.md
+│   ├── images/
 │   └── adr/
 ├── .gitattributes
 ├── .gitignore
@@ -245,11 +243,21 @@ The first run downloads the AWS provider, which is several hundred megabytes. To
 docker compose -f security/compose.yaml run --rm trivy-config
 ```
 
-Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval. The **Deploy staging** workflow cannot work until then.
+Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval. The **Deploy staging** workflow cannot work until then. `docs/setup.md` gives the full order.
 
-## Next steps
+## Documentation
 
-Follow `docs/implementation-plan.md` one phase at a time. The project is designed for a zero-dollar budget; read `docs/adr/ADR-006-zero-cost-staging.md` before opening an AWS account.
+| Question | Document |
+|---|---|
+| How do I set it up, locally or on AWS? | `docs/setup.md` |
+| How do I remove it? | `docs/teardown.md` |
+| How does it work? | `docs/architecture.md` |
+| Why was it built this way? | `docs/adr/` |
+| What would it cost? | `docs/cost-management.md` |
+| How is it secured? | `docs/security.md` |
+| What was tested, and how? | `docs/testing-strategy.md` |
+| What do I do when something breaks? | `docs/operations-runbook.md`, `docs/recovery.md` |
+| What is missing? | `docs/limitations.md` |
 
 ## Safety and cost
 
