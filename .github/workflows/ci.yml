@@ -35,6 +35,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
+      - name: Test deployment script
+        run: node --test "scripts/*.test.mjs"
+        working-directory: .
       - run: npm run build
 
   integration:
