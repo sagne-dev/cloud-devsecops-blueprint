@@ -22,3 +22,13 @@ output "application_secret_arn" {
   description = "Secret with the API user's credentials."
   value       = aws_secretsmanager_secret.application.arn
 }
+
+output "identifier" {
+  description = "Name of the RDS instance."
+  value       = aws_db_instance.this.identifier
+}
+
+output "allocated_storage_gb" {
+  description = "Disk size in GB."
+  value       = aws_db_instance.this.allocated_storage
+}
