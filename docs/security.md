@@ -99,6 +99,16 @@ Prefer fixing a finding. If one must be accepted, suppress only that finding, ne
 
 Treat it as exposed and rotate it first. Deleting it in a later commit is not enough, because it stays in the Git history.
 
+### Known findings without a fix
+
+These do not block CI. Check whether a fix has been released when updating the base image.
+
+| Finding | Package | Severity | Found | Status |
+|---|---|---|---|---|
+| CVE-2026-146838 | `libc6` in the distroless base image | High | 2026-12-26 | No Debian fix available. Exposure in this application has not been analyzed |
+
+The same scan reported 29 medium and 12 low findings in base image packages, and none in the npm packages.
+
 ## Security verification
 
 Document tool versions, scan date, results, severity thresholds, exceptions, and remediation. A clean scanner result is not a security audit and does not guarantee absence of vulnerabilities.
