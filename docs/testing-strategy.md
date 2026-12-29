@@ -237,3 +237,25 @@ Not yet tested:
 
 - The AWS parts of `docs/setup.md` and `docs/teardown.md`.
 - Following the guides on macOS or Linux.
+
+### Phase 7: budget, policy rules and signed images (2026-12-29)
+
+Phase 7 was done after Phase 8. Environment: Terraform 1.17.3 with the AWS provider mocked; Docker; GitHub Actions. No AWS account was used and nothing was applied.
+
+| Check | Result |
+|---|---|
+| `scripts/check-terraform.sh` on all twelve configurations | Pass. 52 tests, of which 2 new for the budget |
+| Policy rules on their good and bad examples | Pass. All four rules |
+| Policy rules after weakening three of them | Tests fail, as intended |
+| Policy rules on this repository | Pass, no findings |
+| List of image contents (SBOM) | Created. 137 entries, of which 122 npm packages |
+| Signing on GitHub, in [this CI run](https://github.com/sagne-dev/cloud-devsecops-blueprint/actions/runs/52492803708) | Pass. The signatures are [public](https://github.com/sagne-dev/cloud-devsecops-blueprint/attestations) |
+| `scripts/verify-signature.sh` on the signed image, in the same run | Pass |
+| The same script after changing the image file | Refused, as intended |
+| actionlint, Gitleaks, Semgrep and the Trivy configuration scan | Pass |
+
+Not yet tested:
+
+- Whether AWS accepts the budget, and whether its emails arrive.
+- The changed deployment workflow. Finding the CI run and downloading its image happen only there, and it has never run. The verification step uses the same script as CI.
+- That a signature from another branch, commit or repository is refused.
