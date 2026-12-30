@@ -1,0 +1,62 @@
+name: Deploy production
+
+# Started by hand, then waits until a reviewer of the "production" environment approves it.
+# Production has never been created (ADR-006), so this workflow cannot succeed yet.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# Never stop a deployment halfway: a migration could be running.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  # Before the approval, so that nobody is asked to approve something that may not be released.
+  check:
+    name: Check that this commit may be released
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      deployments: read # To see what was deployed to staging.
+    outputs:
+      ci-run: ${{ steps.ci.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find the CI run of this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/find-ci-run.sh "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Require an approval step and a successful staging deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-release.mjs "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
+  deploy:
+    name: Deploy to production
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: production # Waits here for approval.
+    permissions:
+      contents: read
+      id-token: write # Lets this job request the token that AWS exchanges for the role.
+      actions: read # To download the image from the CI run.
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy
+        with:
+          name: cloud-devsecops-production
+          # Not an access key. It is stored as a secret to keep the account ID out of public logs.
+          role: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          ci-run: ${{ needs.check.outputs.ci-run }}
