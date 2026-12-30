@@ -111,6 +111,7 @@ Terraform describes all AWS parts. Network, deployment and secret diagrams are i
 ├── .gitignore
 ├── compose.yaml
 ├── CLAUDE.md
+├── LICENSE
 └── README.md
 ```
 
@@ -284,3 +285,7 @@ Do not run `terraform apply`. Creating the state bucket is described in `terrafo
 - Configure billing alerts and resource tagging before provisioning.
 - Use `terraform plan` and review its output before every apply.
 - A successful CI pipeline does not by itself prove that a system is secure or production-ready.
+
+## License
+
+[MIT](LICENSE). You may use, change and share this project if you keep the copyright notice. It comes without any warranty. The packages it uses, and Amazon's certificates in `app/certs`, have their own terms.

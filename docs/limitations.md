@@ -17,7 +17,6 @@ Nothing has run on AWS. These parts are written and tested only with imitations,
 - **Production has never existed.** Its Terraform code and workflow are written, but it exceeds the budget. The approval step must still be set up on GitHub; until then the workflow refuses to run.
 - **No domain.** So there is no Cloudflare, and staging uses HTTP limited to listed addresses.
 - **No preview environments** for pull requests, because each would cost money (ADR-013).
-- **No license.** Until the owner adds one, others may read the code but have no general permission to reuse it.
 
 ## Deliberate simplifications
 
