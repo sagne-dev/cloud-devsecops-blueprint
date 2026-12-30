@@ -129,6 +129,7 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - ECS: only the migration task can read the database owner's password, and the application has no AWS credentials. Images must use a commit SHA or digest.
 - GitHub deploys with short-lived credentials. Each environment's role trusts one repository, GitHub Environment and branch, and can change only that environment's images, task definitions and API service (ADR-003).
 - Only the deployment job can get AWS access. Pull requests and image builds cannot. The signing job also receives GitHub tokens, but they do not name the `staging` environment, so the role refuses them.
+- Production deployments stop unless a required reviewer is configured and the commit succeeded in staging (ADR-014).
 - Deployments accept only an unchanged image that CI built and signed from the same commit on `main` (ADR-013).
 - **Gap:** A deployment role can run any code from `main` as a migration, which has the database owner's password. Protecting `main` and the GitHub Environment is therefore essential, and `main` is not protected yet.
 - **Gap:** ECS does not check signatures. Anyone with push access to the registry could still add an image and run it.

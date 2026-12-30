@@ -21,6 +21,15 @@ Not tested on AWS. Set up the environment first (`terraform/environments/README.
 
 If the migration fails, the API still runs the previous version. The reason is in the `migrate` log stream in CloudWatch.
 
+## Deploy to production
+
+Not tested on AWS. Production does not exist, because it exceeds the budget (ADR-006).
+
+1. Deploy the same commit to staging and verify it, as described below.
+2. Open **Actions → Deploy production → Run workflow** and choose `main`. If the first job fails, its message says what is missing (ADR-014).
+3. A reviewer opens the waiting run, checks the commit and the list under "Before deployment", then selects **Review deployments** and approves. Do this within 7 days of the CI run.
+4. Verify production, as described below.
+
 ## Deployment verification
 
 - Confirm ECS service reaches steady state.

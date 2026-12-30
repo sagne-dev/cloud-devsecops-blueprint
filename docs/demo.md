@@ -62,9 +62,9 @@ Open the [CI runs](https://github.com/sagne-dev/cloud-devsecops-blueprint/action
 
 ## 7. The cloud part
 
-Show `.github/workflows/deploy-staging.yml`, then `terraform/modules/github-oidc`.
+Show `.github/workflows/deploy-staging.yml`, `.github/actions/deploy`, then `terraform/modules/github-oidc`.
 
-**Say:** "CI signs the image it tested, and the deployment refuses any other. There are no AWS keys in GitHub. AWS is set up to trust one repository, one branch and one environment, for a short time. The job that builds the code never gets that access."
+**Say:** "CI signs the image it tested, and the deployment refuses any other. There are no AWS keys in GitHub. AWS is set up to trust one repository, one branch and one environment, for a short time. The job that builds the code never gets that access. Production also needs an approval, and the same commit must have worked in staging."
 
 ## 8. What is missing
 

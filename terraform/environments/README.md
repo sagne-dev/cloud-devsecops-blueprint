@@ -50,6 +50,8 @@ Do this in the repository settings on GitHub, under **Environments**:
 2. Under **Deployment branches and tags**, allow only `main`.
 3. Add an environment **secret** named `AWS_DEPLOY_ROLE_ARN`. Its value is `deploy_role_arn` from `terraform output environment`. It is not a password; storing it as a secret keeps the account ID out of public logs.
 
+For production, create a second environment named `production` in the same way, with the role from production's own output. In addition, turn on **Required reviewers**, add at least one, and turn off **Allow administrators to bypass configured protection rules**. The **Deploy production** workflow refuses to run without a reviewer (ADR-014).
+
 No AWS access keys are needed. If AWS refuses the role, compare the token format that GitHub uses with ADR-003:
 
 ```powershell

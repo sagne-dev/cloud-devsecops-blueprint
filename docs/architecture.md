@@ -64,7 +64,12 @@ Written, not cloud-tested. ADR-011 explains the choices.
 
 ### Production deployment
 
-Not written yet. It requires a protected GitHub Environment with a human approval gate. The production role and workflow must be separate or tightly scoped from staging.
+Written, not cloud-tested. ADR-014 explains the choices.
+
+1. Someone starts the **Deploy production** workflow on `main`.
+2. The workflow stops unless CI passed, the same commit was deployed to staging, and an approval step is set up.
+3. It waits until a reviewer approves.
+4. It continues like staging from step 3, with production's own role, registry and cluster.
 
 ## 5. Network design
 
