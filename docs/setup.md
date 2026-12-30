@@ -34,10 +34,24 @@ Free, and needed before connecting AWS: anyone who can change `main` can run cod
 On GitHub, open **Settings → Rules → Rulesets → New branch ruleset**:
 
 1. Set **Enforcement status** to **Active**, and target the default branch.
-2. Turn on **Require a pull request before merging**.
-3. Turn on **Require status checks to pass**, and add `CI passed`.
+2. Leave the bypass list empty, so the rule also applies to you.
+3. Keep **Restrict deletions** and **Block force pushes** on.
+4. Turn on **Require a pull request before merging**, with 0 required approvals if you work alone. You cannot approve your own pull request.
+5. Turn on **Require status checks to pass**, and add `CI passed`.
 
 Then open a pull request with a failing test, to see that it cannot be merged.
+
+From now on, every change goes through a pull request:
+
+```powershell
+git switch -c my-change
+```
+
+```powershell
+git push -u origin my-change
+```
+
+Open the pull request from the link that Git prints, wait for `CI passed`, then merge it.
 
 ## Deploy staging to AWS
 
