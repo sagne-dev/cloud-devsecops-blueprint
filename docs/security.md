@@ -131,7 +131,8 @@ The same scan reported 29 medium and 12 low findings in base image packages, and
 - Only the deployment job can get AWS access. Pull requests and image builds cannot. The signing job also receives GitHub tokens, but they do not name the `staging` environment, so the role refuses them.
 - Production deployments stop unless a required reviewer is configured and the commit succeeded in staging (ADR-014).
 - Deployments accept only an unchanged image that CI built and signed from the same commit on `main` (ADR-013).
-- **Gap:** A deployment role can run any code from `main` as a migration, which has the database owner's password. Protecting `main` and the GitHub Environment is therefore essential, and `main` is not protected yet.
+- `main` changes only through pull requests that pass `CI passed`. Direct pushes, force pushes and deletion are refused, also for the owner.
+- **Gap:** A deployment role can run any code from `main` as a migration, which has the database owner's password. The rule on `main` needs no second reviewer, and a pull request can change the checks themselves. Someone who takes over the owner's account can therefore still reach the database.
 - **Gap:** ECS does not check signatures. Anyone with push access to the registry could still add an image and run it.
 - Database connections verify the server against Amazon's RDS certificates, which are part of the image.
 - **Gap:** Staging and production would share one AWS account and one state bucket. Separate accounts isolate them better.
