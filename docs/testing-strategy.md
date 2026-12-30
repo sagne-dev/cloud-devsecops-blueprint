@@ -259,3 +259,21 @@ Not yet tested:
 - Whether AWS accepts the budget, and whether its emails arrive.
 - The changed deployment workflow. Finding the CI run and downloading its image happen only there, and it has never run. The verification step uses the same script as CI.
 - That a signature from another branch, commit or repository is refused.
+
+### Production deployment workflow (2026-12-30)
+
+Environment: Windows 11, Node 24, Docker. No AWS account was used, and neither deployment workflow has ever run.
+
+| Check | Result |
+|---|---|
+| `node --test "scripts/*.test.mjs"` | 13 passed, of which 5 for the release check |
+| Release check on this repository, with real data from GitHub's API | Refused: no approval step, and no staging deployment. Correct |
+| Release check on a public project with a required reviewer, with its environment names translated | A deployed commit is allowed, an unknown one is refused |
+| actionlint on all three workflows. It does not check the shared action | Pass |
+| Semgrep, including the project rules | Pass, no findings |
+
+Not yet tested:
+
+- Both deployment workflows and the shared action on GitHub, including finding the CI run with `scripts/find-ci-run.sh`.
+- Whether the workflow's own token may read everything that the release check needs.
+- The approval itself, and everything that happens on AWS.
