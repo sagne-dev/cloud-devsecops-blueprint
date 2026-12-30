@@ -21,7 +21,7 @@ updates:
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/deploy]
     schedule:
       interval: weekly
     cooldown:

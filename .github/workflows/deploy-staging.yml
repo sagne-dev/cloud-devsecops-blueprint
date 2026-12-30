@@ -18,23 +18,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read
     outputs:
       ci-run: ${{ steps.ci.outputs.run }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Find the CI run of this commit
         id: ci
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
-            --branch main --event push --status success --limit 1 \
-            --json databaseId --jq '.[].databaseId')
-          if [ -z "$run" ]; then
-            echo '::error::CI has not passed for this commit.'
-            exit 1
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
+        run: bash scripts/find-ci-run.sh "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy to staging
@@ -47,54 +43,13 @@ jobs:
       id-token: write # Lets this job request the token that AWS exchanges for the role.
       actions: read # To download the image from the CI run.
       attestations: read
-    env:
-      AWS_REGION: us-east-1
-      # Terraform gives the cluster and the image repository the same name.
-      ENVIRONMENT_NAME: cloud-devsecops-staging
-      IMAGE: cloud-devsecops-api:ci # The name that CI gave the image.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/deploy
         with:
-          node-version-file: app/package.json
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: image
-          path: ${{ runner.temp }}
-          run-id: ${{ needs.check.outputs.ci-run }}
-          github-token: ${{ github.token }}
-      # Before AWS access, so that an unknown image never gets near it.
-      - name: Verify that CI built this image from this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/verify-signature.sh "$RUNNER_TEMP/image.tar" "$GITHUB_SHA"
-      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
-        with:
+          name: cloud-devsecops-staging
           # Not an access key. It is stored as a secret to keep the account ID out of public logs.
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-          mask-aws-account-id: true
-      - name: Push image
-        run: |
-          repository=$(aws ecr describe-repositories --repository-names "$ENVIRONMENT_NAME" \
-            --query 'repositories[0].repositoryUri' --output text)
-          target="$repository:$GITHUB_SHA"
-          echo "TARGET_IMAGE=$target" >> "$GITHUB_ENV"
-
-          # Tags cannot be replaced, so a repeated deployment uses the image that is already there.
-          existing=$(aws ecr batch-get-image --repository-name "$ENVIRONMENT_NAME" \
-            --image-ids "imageTag=$GITHUB_SHA" --query 'length(images)' --output text)
-          if [ "$existing" != 0 ]; then
-            echo 'This commit was pushed before.'
-            exit 0
-          fi
-
-          aws ecr get-login-password |
-            docker login --username AWS --password-stdin "${repository%%/*}"
-          docker load --input "$RUNNER_TEMP/image.tar"
-          docker tag "$IMAGE" "$target"
-          docker push "$target"
-      - name: Migrate the database and update the API
-        run: node scripts/deploy-ecs.mjs "$ENVIRONMENT_NAME" "$TARGET_IMAGE"
+          role: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          ci-run: ${{ needs.check.outputs.ci-run }}

@@ -1,6 +1,6 @@
 // Deploys an image that is already in the registry: runs migrations, then updates the API.
 // Usage: node scripts/deploy-ecs.mjs <cluster> <image>
-// Needs the AWS CLI and credentials. Used by .github/workflows/deploy-staging.yml.
+// Needs the AWS CLI and credentials. Used by .github/actions/deploy.
 import { execFile } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
