@@ -38,7 +38,7 @@ Checked on 2026-12-30. Evidence is in `docs/testing-strategy.md`.
 |---|---|
 | A new developer can follow the README to run the sample API locally | Met. Tested with a fresh clone on Windows |
 | Docker image builds and runs locally as a non-root user | Met |
-| CI passes on a clean pull request and blocks failing checks | **Partly.** CI passes, but `main` has no rule that blocks merging |
+| CI passes on a clean pull request and blocks failing checks | Met. GitHub refused to merge a deliberately failing pull request |
 | Terraform formatting and validation pass | Met |
 | Terraform plan shows the intended resources and no unexpected public database access | **Open.** Tested with a mocked provider; a real plan needs an AWS account |
 | OIDC trust is restricted to the intended GitHub repository and ref/environment | **Written.** AWS has never evaluated it |
