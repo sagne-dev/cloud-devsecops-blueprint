@@ -22,4 +22,4 @@ A deployment pushes an image, runs migrations, then updates the API. It needs AW
 - With `desired_count = 0`, a deployment succeeds without starting the API. The workflow shows a warning.
 - If a migration succeeds and the API update fails, the database keeps the new schema.
 - Task definitions registered by a deployment do not have the cost tags that Terraform adds.
-- There is no production workflow yet. It needs a protected GitHub Environment with a required reviewer.
+- Production has its own workflow, which uses the same steps (ADR-014).
