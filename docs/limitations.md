@@ -14,7 +14,7 @@ Nothing has run on AWS. These parts are written and tested only with imitations,
 ## Missing
 
 - **`main` is not protected.** Failing changes can be merged (`docs/setup.md`).
-- **Production cannot be deployed.** Its Terraform code exists, but there is no workflow or approval step.
+- **Production has never existed.** Its Terraform code and workflow are written, but it exceeds the budget. The approval step must still be set up on GitHub; until then the workflow refuses to run.
 - **No domain.** So there is no Cloudflare, and staging uses HTTP limited to listed addresses.
 - **No preview environments** for pull requests, because each would cost money (ADR-013).
 - **No license.** Until the owner adds one, others may read the code but have no general permission to reuse it.
@@ -36,7 +36,7 @@ Security gaps are marked **Gap** in `docs/security.md`.
 | Protect `main` and show that a failing pull request is blocked | A few minutes on GitHub |
 | Plan and deploy staging, save evidence, destroy it | AWS account |
 | Test rollback, alarms and database recovery in staging | AWS account |
-| Production workflow with an approval step | The steps above |
+| Set up the production approval on GitHub and see the workflow wait for it | The staging deployment above |
 | HTTPS, Cloudflare and rate limits | A domain |
 | Let ECS or ECR check image signatures | AWS account |
 | Preview environments per pull request | Budget |

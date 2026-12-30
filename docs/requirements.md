@@ -32,7 +32,7 @@
 
 ## Acceptance criteria
 
-Checked on 2026-12-29. Evidence is in `docs/testing-strategy.md`.
+Checked on 2026-12-30. Evidence is in `docs/testing-strategy.md`.
 
 | Criterion | Status |
 |---|---|
@@ -45,6 +45,6 @@ Checked on 2026-12-29. Evidence is in `docs/testing-strategy.md`.
 | No static AWS access keys are stored in GitHub | Met. The workflows use none |
 | Staging deployment completes and the health endpoint responds | **Open.** Needs an AWS account |
 | Logs appear in the intended CloudWatch log group | **Open.** Needs an AWS account |
-| Production deployment is protected by approval | **Open.** There is no production workflow, so nothing can deploy there |
+| Production deployment is protected by approval | **Partly.** The workflow refuses to run without a required reviewer, which was tested outside GitHub Actions. The approval itself is not set up yet |
 | Teardown instructions identify dependencies and data-loss implications | Met. `docs/teardown.md`, not tested on AWS |
 | Documentation clearly labels features that have not been cloud-tested | Met |

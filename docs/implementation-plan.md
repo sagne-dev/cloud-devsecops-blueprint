@@ -87,7 +87,7 @@ Delivered in four reviewable parts:
 
 - Create the `staging` GitHub Environment and run a real deployment. This needs an AWS account.
 - Check that AWS refuses other branches and environments.
-- Write the production workflow and its approval gate.
+- Set up the approval step for production on GitHub and see it work. The workflow was written 2026-12-30 (ADR-014).
 
 ## Phase 6 — Operations and resilience
 

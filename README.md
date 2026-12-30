@@ -2,7 +2,7 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
-> **Status:** The planned code is written, except for production deployment. The API, image and CI are tested. **Nothing has been deployed to AWS**: the project has no budget, so the AWS parts are tested only with imitations. Not production-ready.
+> **Status:** The planned code is written. The API, image and CI are tested. **Nothing has been deployed to AWS**: the project has no budget, so the AWS parts are tested only with imitations. Not production-ready.
 
 Start with the [demo](docs/demo.md), which takes about five minutes and needs no AWS account, or read what [does not work or is untested](docs/limitations.md).
 
@@ -16,7 +16,7 @@ Start with the [demo](docs/demo.md), which takes about five minutes and needs no
 | Terraform: state bucket, budget alert, network, security groups, image registry, database, load balancer, ECS, alarms, deployment role, staging and production environments | Written and locally validated. Not cloud-tested |
 | Staging deployment workflow | Written. The deployment script has unit tests. Never run against AWS |
 | Alarm, incident and database recovery guides | Written. Backup and restore tested on local PostgreSQL only |
-| Production deployment | Planned; will be written but not deployed (ADR-006) |
+| Production deployment workflow with approval | Written. Its release check has unit tests. Never run, and production does not exist (ADR-006) |
 
 ## Goals
 
@@ -52,6 +52,8 @@ Terraform describes all AWS parts. Network, deployment and secret diagrams are i
 ```text
 .
 ├── .github/
+│   ├── actions/
+│   │   └── deploy/
 │   └── workflows/
 ├── app/
 │   ├── src/
@@ -235,9 +237,9 @@ docker compose -f security/compose.yaml run --rm sbom
 
 The first run downloads each scanner, which can take several minutes. What each scan blocks on, and how to record an exception, is in `docs/security.md`.
 
-## Check the deployment script
+## Check the deployment scripts
 
-`scripts/deploy-ecs.mjs` updates ECS. Its tests imitate AWS, so they need no account. CI runs them too:
+`scripts/deploy-ecs.mjs` updates ECS, and `scripts/check-release.mjs` decides whether a commit may go to production. Their tests imitate AWS and GitHub, so they need no account. CI runs them too:
 
 ```powershell
 node --test "scripts/*.test.mjs"
@@ -257,7 +259,7 @@ The first run downloads the AWS provider, which is several hundred megabytes. To
 docker compose -f security/compose.yaml run --rm trivy-config
 ```
 
-Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval. The **Deploy staging** workflow cannot work until then. `docs/setup.md` gives the full order.
+Do not run `terraform apply`. Creating the state bucket is described in `terraform/bootstrap/README.md`, and deploying staging in `terraform/environments/README.md`. Both need an AWS account and explicit approval. The **Deploy staging** and **Deploy production** workflows cannot work until then. `docs/setup.md` gives the full order.
 
 ## Documentation
 
