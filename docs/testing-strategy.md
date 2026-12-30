@@ -277,3 +277,16 @@ Not yet tested:
 - Both deployment workflows and the shared action on GitHub, including finding the CI run with `scripts/find-ci-run.sh`.
 - Whether the workflow's own token may read everything that the release check needs.
 - The approval itself, and everything that happens on AWS.
+
+### Rule on `main` (2026-12-30)
+
+Environment: GitHub, signed in as the repository owner. The rule has no exceptions. `docs/setup.md` lists its settings.
+
+| Check | Result |
+|---|---|
+| Direct push to `main` | Refused: "Changes must be made through a pull request" |
+| [Pull request with a deliberately failing test](https://github.com/sagne-dev/cloud-devsecops-blueprint/pull/2) | `CI passed` failed, and GitHub disabled the merge button. Closed without merging |
+
+Not yet tested:
+
+- Force pushes to `main` and deleting it. Both are turned off in the rule, but were not tried.
