@@ -15,6 +15,12 @@
 - Verify container starts and health endpoint responds.
 - Scan final image for vulnerabilities and secrets.
 
+## Project site
+
+- Unit tests for the lock animation: a ship never passes a closed gate.
+- Content tests: links, ADR list, prices and commands match this repository.
+- Visual check on phone, tablet and desktop sizes.
+
 ## Terraform
 
 - `terraform fmt -check`.
@@ -290,3 +296,24 @@ Environment: GitHub, signed in as the repository owner. The rule has no exceptio
 Not yet tested:
 
 - Force pushes to `main` and deleting it. Both are turned off in the rule, but were not tried.
+
+### Project site (2026-12-31)
+
+Environment: Windows 11, Node 24. The page was checked in the Chromium browser inside the Claude desktop app.
+
+| Check | Result |
+|---|---|
+| `npm run format:check`, `lint`, `typecheck`, `build` in `site/` | Pass |
+| `npm test` in `site/` | 13 passed: 6 for the lock animation, 7 comparing the page's content with this repository |
+| `npm audit` in `site/` | 0 vulnerabilities |
+| actionlint on all workflows, Semgrep, Gitleaks | Pass, no findings |
+| Built page: console, contrast of text on plain backgrounds, links within the page, image descriptions | No errors, all text meets WCAG AA, no broken links, none missing |
+| Layout from 375 to 1920 pixels wide | No overlaps left |
+| Keyboard, first nine stops | Skip link appears, focus is visible where checked |
+
+Not yet tested:
+
+- `publish-site.yml`. It has never run, so the page is not online yet.
+- Firefox, Safari, real phones and screen readers.
+- The page with reduced motion turned on. The code handles it, but nobody has looked at it.
+- Contrast of text on photos was judged by eye.
