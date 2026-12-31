@@ -131,6 +131,6 @@ Each advanced feature must have tests, documentation, and a cost/security review
 **Status:** Written 2026-12-29. Still open:
 
 - Screenshots and logs of a real deployment. This needs an AWS account. For now there is one screenshot of a passing CI run.
-- Record the demo video. Only the script exists.
+- Record a longer demo of the setup and daily use. The 54-second video (`site/public/demo.mp4`) shows the idea and the evidence, not the setup.
 
 **Added 2026-12-31:** a project site in `site/`, published on GitHub Pages (ADR-015).
