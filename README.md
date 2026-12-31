@@ -4,6 +4,10 @@ A reusable Infrastructure-as-Code and secure CI/CD reference implementation for 
 
 **[See the project site](https://sagne-dev.github.io/cloud-devsecops-blueprint/)** for an illustrated tour of the whole project.
 
+[![Watch the demo video: a ship passes the security gates one by one](docs/images/demo-video.jpg)](https://sagne-dev.github.io/cloud-devsecops-blueprint/demo.mp4)
+
+*Demo video, 54 seconds, with captions and no sound.*
+
 > **Status:** The planned code is written. The API, image and CI are tested. **Nothing has been deployed to AWS**: the project has no budget, so the AWS parts are tested only with imitations. Not production-ready.
 
 Start with the [demo](docs/demo.md), which takes about five minutes and needs no AWS account, or read what [does not work or is untested](docs/limitations.md).
