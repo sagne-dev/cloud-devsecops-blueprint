@@ -24,7 +24,7 @@ Most visitors see the project before they read its code. The README and `docs/` 
 | `vite`, `@vitejs/plugin-react` | Development server and build |
 | `vitest`, `eslint`, `prettier`, `typescript` | The same tools as in `app/`, with React rules added |
 
-Photos come from Unsplash. Its [license](https://unsplash.com/license) allows this use; the footer credits the photographers.
+Photos come from Unsplash. Its [license](https://unsplash.com/license) allows this use and does not require credits, so the page shows none. Sources: Wolfgang Weiser ([1](https://unsplash.com/photos/OYJai-wgyZM), [2](https://unsplash.com/photos/b4yYxgSe_kw), [3](https://unsplash.com/photos/jj0ZG04tfZ8), [4](https://unsplash.com/photos/HO2IE8QuS-E), [5](https://unsplash.com/photos/u5DFzdodROc)) and [John Cameron](https://unsplash.com/photos/alHtJGJMV6Q).
 
 ## Consequences
 
