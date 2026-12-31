@@ -54,6 +54,7 @@
   block-size: clamp(22rem, 58vw, 60rem);
   object-fit: cover;
   object-position: 50% 30%;
+  background-position: 50% 30%;
 }
 
 .run-panel {

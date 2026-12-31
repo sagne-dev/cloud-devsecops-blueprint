@@ -19,6 +19,7 @@ export function Picture({ photo, className, eager = false, sizes = '100vw' }: Pi
       width={photo.width}
       height={photo.height}
       alt={photo.alt}
+      style={{ backgroundImage: `url(${photo.preview})` }}
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}
       decoding="async"

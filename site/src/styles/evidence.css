@@ -86,6 +86,7 @@
   block-size: clamp(18rem, 48vw, 44rem);
   object-fit: cover;
   object-position: 50% 62%;
+  background-position: 50% 62%;
 }
 
 .defences {

@@ -89,6 +89,7 @@
   block-size: 78%;
   object-fit: cover;
   object-position: 50% 100%;
+  background-position: 50% 100%;
   mask-image: linear-gradient(to bottom, transparent, #000 38%);
   animation: arrive 1.6s var(--settle) both;
 }
@@ -135,5 +136,6 @@
   .hero-photo {
     block-size: 56%;
     object-position: 46% 100%;
+    background-position: 46% 100%;
   }
 }
