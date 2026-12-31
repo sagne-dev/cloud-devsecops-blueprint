@@ -304,16 +304,18 @@ Environment: Windows 11, Node 24. The page was checked in the Chromium browser i
 | Check | Result |
 |---|---|
 | `npm run format:check`, `lint`, `typecheck`, `build` in `site/` | Pass |
-| `npm test` in `site/` | 13 passed: 6 for the lock animation, 7 comparing the page's content with this repository |
+| `npm test` in `site/` | 19 passed: 6 for the lock animation, 7 comparing the page's content with this repository, 6 for the photo previews |
 | `npm audit` in `site/` | 0 vulnerabilities |
 | actionlint on all workflows, Semgrep, Gitleaks | Pass, no findings |
 | Built page: console, contrast of text on plain backgrounds, links within the page, image descriptions | No errors, all text meets WCAG AA, no broken links, none missing |
 | Layout from 375 to 1920 pixels wide | No overlaps left |
 | Keyboard, first nine stops | Skip link appears, focus is visible where checked |
+| [First run of `publish-site.yml`](https://github.com/sagne-dev/cloud-devsecops-blueprint/actions/runs/53028887774) | Pass. The [live page](https://sagne-dev.github.io/cloud-devsecops-blueprint/) opens and its files load without errors |
+| Speed of the live page, from one slow connection | The first photo took 4 to 30 seconds. Blurred previews were added because of this |
 
 Not yet tested:
 
-- `publish-site.yml`. It has never run, so the page is not online yet.
+- The blurred previews on the live page. Locally they were checked by blocking the photos.
 - Firefox, Safari, real phones and screen readers.
 - The page with reduced motion turned on. The code handles it, but nobody has looked at it.
 - Contrast of text on photos was judged by eye.
