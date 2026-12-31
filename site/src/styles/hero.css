@@ -1,0 +1,139 @@
+.hero {
+  --focus: var(--paper);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: max(100svh, 46rem);
+  overflow: hidden;
+  background: var(--sky);
+  color: var(--paper);
+}
+
+.nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2.5rem);
+  padding: 1.4rem var(--gutter);
+  font-size: 1rem;
+}
+
+.nav a {
+  padding-block: 0.5rem;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+.nav-name {
+  margin-inline-end: auto;
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nav-links {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.5rem);
+}
+
+.nav-code {
+  font-weight: 650;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 5vh, 4rem) var(--gutter) 0;
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 7.1vw, 6rem);
+  font-stretch: 122%;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.hero-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+}
+
+.hero-aside p {
+  max-inline-size: 44ch;
+  font-size: 1.1em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero .button-line:not(:hover) {
+  background: var(--sky);
+}
+
+.hero-photo {
+  position: absolute;
+  inset: auto 0 0;
+  inline-size: 100%;
+  block-size: 78%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 38%);
+  animation: arrive 1.6s var(--settle) both;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(7%) scale(1.05);
+  }
+}
+
+@media (min-width: 52.01rem) {
+  .hero-copy {
+    grid-template-columns: auto minmax(15rem, 28rem);
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .hero h1 {
+    white-space: nowrap;
+  }
+
+  .hero-aside {
+    display: grid;
+    align-content: start;
+  }
+
+  .hero-aside p {
+    font-size: 1em;
+  }
+}
+
+@media (min-width: 52.01rem) and (max-width: 76rem) {
+  .hero h1 {
+    font-size: 5.6vw;
+  }
+}
+
+@media (max-width: 52rem) {
+  .nav-links,
+  .wide-only {
+    display: none;
+  }
+
+  .hero-photo {
+    block-size: 56%;
+    object-position: 46% 100%;
+  }
+}
