@@ -23,6 +23,7 @@ Nothing has run on AWS. These parts are written and tested only with imitations,
 - The API has no users or sign-in. Anyone who can reach it can read and add notes. Do not store real data.
 - There is no rate limit, so staging depends on its address list.
 - Staging tasks have public addresses, to avoid paying for NAT Gateways (ADR-006).
+- The project site explains the project. It is not connected to the API, and test counts on it are copied by hand (ADR-015).
 - The number of tasks is fixed. It does not grow with traffic.
 - Staging and production would share one AWS account.
 

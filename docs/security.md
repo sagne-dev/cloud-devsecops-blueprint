@@ -80,7 +80,7 @@ These controls reduce the impact of a compromise. They do not make the applicati
 
 ## CI security gates
 
-`.github/workflows/ci.yml` runs on every pull request with a read-only token and no secrets. After a merge to `main`, one more job signs the image. ADR-008 lists the blocking thresholds.
+`.github/workflows/ci.yml` runs on every pull request with a read-only token and no secrets. After a merge to `main`, one more job signs the image. `publish-site.yml` publishes the project site; only its last job can write, and only to GitHub Pages (ADR-015). ADR-008 lists the blocking thresholds.
 
 | Scanner | What it does not cover |
 |---|---|
