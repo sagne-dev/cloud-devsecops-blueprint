@@ -53,6 +53,12 @@ git push -u origin my-change
 
 Open the pull request from the link that Git prints, wait for `CI passed`, then merge it.
 
+## Publish the project site
+
+Free for public repositories. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**. This is needed once.
+
+After that, every change to `site/` on `main` is published by `.github/workflows/publish-site.yml`. To publish by hand, open **Actions → Publish site → Run workflow**. To take the page offline, use **Unpublish site** on the same settings page.
+
 ## Deploy staging to AWS
 
 > **Not tested, and not free.** Read ADR-006 first. The free plan is limited in time, so open an account only when you are ready to test.
