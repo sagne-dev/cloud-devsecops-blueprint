@@ -1,0 +1,138 @@
+.decisions {
+  padding: var(--section) var(--gutter);
+}
+
+.decisions-head {
+  display: grid;
+  gap: 1.5rem;
+  max-inline-size: 58rem;
+  margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.decisions a {
+  display: grid;
+  gap: 0.2rem 3rem;
+  padding-block: 1.15rem;
+  border-block-start: 1px solid var(--concrete-deep);
+  text-decoration: none;
+  transition:
+    color 0.3s,
+    padding-inline-start 0.5s var(--settle);
+}
+
+.decisions a:hover {
+  padding-inline-start: 1rem;
+  color: var(--sky);
+}
+
+.decision-title {
+  font-size: 1.2em;
+  font-stretch: 108%;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.decision-reason {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 60rem) {
+  .decisions a {
+    grid-template-columns: 1fr 1fr;
+    align-items: baseline;
+  }
+}
+
+.run {
+  --focus: var(--paper);
+  background: var(--water);
+  color: var(--paper);
+}
+
+.run-photo {
+  inline-size: 100%;
+  block-size: clamp(22rem, 58vw, 60rem);
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.run-panel {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(3.5rem, 7vw, 7rem) var(--gutter) clamp(2rem, 4vw, 4rem);
+}
+
+.run-panel > div {
+  min-inline-size: 0;
+}
+
+.run-panel h2 {
+  margin-block-end: 1.5rem;
+}
+
+.run-panel pre {
+  padding: clamp(1.1rem, 2vw, 1.75rem);
+  border-radius: var(--radius);
+  background: var(--water-soft);
+  color: #dfeaf4;
+  font-size: 0.95rem;
+}
+
+.run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-block-start: 1.5rem;
+}
+
+@media (min-width: 60rem) {
+  .run-panel {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+}
+
+.footer {
+  --focus: var(--paper);
+  display: grid;
+  gap: 1.5rem 3rem;
+  padding: clamp(3rem, 6vw, 5rem) var(--gutter);
+  background: var(--water);
+  color: var(--paper);
+  font-size: 1rem;
+}
+
+.footer-name {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-stretch: 116%;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.footer li a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+.credits {
+  color: var(--mist);
+}
+
+/* Long commands wrap, so that all of them can be read without scrolling sideways. */
+.run-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 60rem) {
+  .run-panel {
+    grid-template-columns: 5fr 7fr;
+  }
+}
