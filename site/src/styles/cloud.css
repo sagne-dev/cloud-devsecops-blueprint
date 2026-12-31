@@ -1,0 +1,248 @@
+.cloud {
+  --focus: var(--paper);
+  background: var(--water);
+  color: var(--paper);
+}
+
+.cloud-photo {
+  inline-size: 100%;
+  block-size: clamp(22rem, 56vw, 56rem);
+  object-fit: cover;
+  mask-image: linear-gradient(to top, transparent, #000 45%);
+}
+
+.cloud-body {
+  position: relative;
+  margin-block-start: clamp(-14rem, -13vw, -5rem);
+  padding: 0 var(--gutter) var(--section);
+}
+
+.cloud-head {
+  display: grid;
+  gap: 1.5rem;
+  max-inline-size: 62rem;
+  margin-block-end: clamp(3rem, 6vw, 5rem);
+}
+
+.cloud-head p {
+  color: var(--mist);
+  font-size: 1.1em;
+}
+
+.map {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  margin-block-end: 3rem;
+}
+
+.map-zones {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.map-visitor {
+  padding-block-end: 0.25rem;
+  font-weight: 600;
+}
+
+.zone-label {
+  margin-block-end: 0.7rem;
+  color: var(--mist);
+  font-size: 1rem;
+}
+
+.zone-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+}
+
+.part {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.15rem 1.25rem;
+  border: 1.5px solid #35536f;
+  border-radius: var(--radius);
+  background: var(--water-soft);
+  text-align: start;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+
+.part:hover {
+  border-color: var(--mist);
+}
+
+.part[aria-pressed='true'] {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.part-name {
+  font-stretch: 108%;
+  font-weight: 650;
+}
+
+.part-service {
+  color: var(--mist);
+  font-size: 1rem;
+}
+
+.part[aria-pressed='true'] .part-service {
+  color: var(--paper);
+}
+
+.map-detail {
+  align-self: end;
+  min-block-size: 17rem;
+}
+
+.detail h3 {
+  margin-block-end: 1rem;
+  font-size: clamp(1.9rem, 3vw, 3rem);
+}
+
+.detail {
+  animation: detail 0.5s var(--settle);
+}
+
+@keyframes detail {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (min-width: 60rem) {
+  .map {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .map-detail {
+    align-self: center;
+  }
+}
+
+.costs {
+  padding: var(--section) var(--gutter);
+  background: var(--concrete);
+}
+
+.costs-head,
+.costs-foot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 1.75rem clamp(2rem, 6vw, 6rem);
+}
+
+.bill {
+  margin-block: clamp(2.5rem, 6vw, 5rem) 2rem;
+}
+
+.bill table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill th {
+  text-align: start;
+  font-weight: 650;
+}
+
+.bill tbody th span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.bill th,
+.bill td {
+  padding: 1rem 1.5rem 1rem 0;
+  border-block-end: 1px solid var(--concrete-deep);
+  vertical-align: bottom;
+}
+
+.bill th:first-child {
+  inline-size: 34%;
+}
+
+.bill thead th {
+  font-size: 1rem;
+}
+
+.bar {
+  display: block;
+  block-size: 0.7rem;
+  margin-block-end: 0.4rem;
+}
+
+.bar-staging {
+  background: var(--sky);
+}
+
+.bar-production {
+  background: var(--red);
+}
+
+.bill tfoot th,
+.bill tfoot td {
+  border: 0;
+  font-size: clamp(1.4rem, 3.4vw, 3.25rem);
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.costs-foot {
+  color: var(--ink-soft);
+}
+
+.costs-foot .arrow-link {
+  color: var(--sky);
+}
+
+@media (max-width: 40rem) {
+  .bill th,
+  .bill td {
+    padding-inline-end: 0.75rem;
+  }
+
+  .bill th:first-child {
+    inline-size: 44%;
+  }
+}
+
+/* On small screens the explanation stays in view while a part is chosen above it. */
+@media (max-width: 59.99rem) {
+  .map-detail {
+    position: sticky;
+    inset-block-end: 0;
+    min-block-size: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 1.25rem var(--gutter) 1.5rem;
+    border-block-start: 1.5px solid #35536f;
+    background: var(--water);
+    font-size: 1rem;
+  }
+
+  .detail h3 {
+    margin-block-end: 0.5rem;
+    font-size: 1.4rem;
+  }
+
+  .detail p + p {
+    margin-block-start: 0.6em;
+  }
+
+  .part {
+    padding: 0.75rem 1rem;
+  }
+
+  .zone-parts {
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  }
+}
