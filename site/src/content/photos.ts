@@ -3,6 +3,8 @@ interface Photo {
   width: number;
   height: number;
   sources: Readonly<Record<900 | 1600 | 2400, string>>;
+  /** A blurred 48-pixel version inside the page itself, shown until the photo arrives. */
+  preview: string;
   credit: { name: string; href: string };
 }
 
@@ -10,6 +12,12 @@ const files = import.meta.glob<string>('../assets/photos/*.avif', {
   eager: true,
   import: 'default',
   query: '?url',
+});
+
+const previews = import.meta.glob<string>('../assets/photos/*-preview.webp', {
+  eager: true,
+  import: 'default',
+  query: '?inline',
 });
 
 function photo(
@@ -25,11 +33,14 @@ function photo(
     if (!url) throw new Error(`Missing photo ${name}-${size}`);
     return url;
   };
+  const preview = previews[`../assets/photos/${name}-preview.webp`];
+  if (!preview) throw new Error(`Missing preview of photo ${name}`);
   return {
     alt,
     width,
     height,
     sources: { 900: source(900), 1600: source(1600), 2400: source(2400) },
+    preview,
     credit: { name: by, href: `https://unsplash.com/photos/${id}` },
   };
 }
