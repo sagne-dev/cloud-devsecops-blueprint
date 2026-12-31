@@ -1,6 +1,8 @@
 # Demo
 
-About five minutes, without an AWS account. It also works as a script for a video: **Say** is the spoken text.
+Short on time? Watch the [54-second video](https://sagne-dev.github.io/cloud-devsecops-blueprint/demo.mp4) (`site/public/demo.mp4`). It has captions and no sound. Its terminal scene is an animation of real output from the commands in sections 3 and 4.
+
+About five minutes, without an AWS account. The steps below also work as a script for a longer video: **Say** is the spoken text.
 
 Start the project first (`docs/setup.md`) and run everything from the repository root in PowerShell. Everything shown is local and uses made-up data.
 
