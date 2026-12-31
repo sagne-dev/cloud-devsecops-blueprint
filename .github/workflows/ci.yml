@@ -144,11 +144,46 @@ jobs:
       - run: bash scripts/check-terraform.sh
       - run: docker compose -f security/compose.yaml run --rm trivy-config
 
+  site:
+    name: Project site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/package.json
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      # Also checks that the page agrees with the documentation.
+      - run: npm test
+      - run: npm run build
+
   # The single check to require in branch protection. It fails if any job did not succeed.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [quality, integration, secrets, sast, dependencies, image, terraform]
+    needs:
+      [
+        quality,
+        integration,
+        secrets,
+        sast,
+        dependencies,
+        image,
+        terraform,
+        site,
+      ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
