@@ -122,10 +122,6 @@
   padding-block: 0.4rem;
 }
 
-.credits {
-  color: var(--mist);
-}
-
 /* Long commands wrap, so that all of them can be read without scrolling sideways. */
 .run-panel pre {
   white-space: pre-wrap;
