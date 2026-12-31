@@ -1,0 +1,251 @@
+:root {
+  --sky: #1257ad;
+  --sky-deep: #0d4590;
+  --red: #d3232a;
+  --red-deep: #a9161d;
+  --water: #0c1c2c;
+  --water-soft: #16304a;
+  --concrete: #e4e8ea;
+  --concrete-deep: #c6ced3;
+  --paper: #ffffff;
+  --ink: #0e1c29;
+  --ink-soft: #43525f;
+  --mist: #b9c9d8;
+
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --section: clamp(5.5rem, 12vw, 11rem);
+  --title: clamp(2.35rem, 5vw, 4.75rem);
+  --radius: 4px;
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--sky) var(--concrete);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(1.0625rem, 0.99rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--sky));
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-size: var(--title);
+  font-stretch: 116%;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem);
+  font-stretch: 108%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p,
+dd {
+  max-inline-size: 62ch;
+}
+
+p + p {
+  margin-block-start: 1em;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+pre,
+code {
+  font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+pre {
+  overflow-x: auto;
+  scrollbar-color: #5f7f9d transparent;
+  scrollbar-width: thin;
+  font-size: 0.92em;
+  line-height: 1.7;
+}
+
+.icon {
+  flex: none;
+  inline-size: 1.2em;
+  block-size: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-block: 0.45em;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.arrow-link span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+  transition: background-size 0.5s var(--settle);
+}
+
+.arrow-link .icon {
+  transition: transform 0.5s var(--settle);
+}
+
+.arrow-link:hover .icon {
+  transform: translateX(0.35em);
+}
+
+.arrow-link:hover span {
+  background-size: 0 1.5px;
+  background-position: 100% 100%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3.25rem;
+  padding: 0.7rem 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button-light {
+  background: var(--paper);
+  color: var(--sky-deep);
+}
+
+.button-light:hover {
+  background: var(--water);
+  color: var(--paper);
+}
+
+.button-line {
+  border-color: rgb(255 255 255 / 0.6);
+}
+
+.button-line:hover {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--sky-deep);
+}
+
+.button-solid {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.button-solid:hover {
+  background: var(--red-deep);
+}
+
+.skip {
+  position: absolute;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
