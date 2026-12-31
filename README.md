@@ -2,6 +2,8 @@
 
 A reusable Infrastructure-as-Code and secure CI/CD reference implementation for deploying a containerized Node.js application to AWS.
 
+**[See the project site](https://sagne-dev.github.io/cloud-devsecops-blueprint/)** for an illustrated tour of the whole project.
+
 > **Status:** The planned code is written. The API, image and CI are tested. **Nothing has been deployed to AWS**: the project has no budget, so the AWS parts are tested only with imitations. Not production-ready.
 
 Start with the [demo](docs/demo.md), which takes about five minutes and needs no AWS account, or read what [does not work or is untested](docs/limitations.md).
@@ -17,6 +19,7 @@ Start with the [demo](docs/demo.md), which takes about five minutes and needs no
 | Staging deployment workflow | Written. The deployment script has unit tests. Never run against AWS |
 | Alarm, incident and database recovery guides | Written. Backup and restore tested on local PostgreSQL only |
 | Production deployment workflow with approval | Written. Its release check has unit tests. Never run, and production does not exist (ADR-006) |
+| Project site in `site/` | Implemented and tested. Independent of AWS (ADR-015) |
 
 ## Goals
 
@@ -91,6 +94,9 @@ Terraform describes all AWS parts. Network, deployment and secret diagrams are i
 ├── security/
 │   ├── policies/
 │   └── compose.yaml
+├── site/
+│   ├── src/
+│   └── tests/
 ├── docs/
 │   ├── architecture.md
 │   ├── setup.md
@@ -170,6 +176,20 @@ Run these from `app/`:
 | `npm run build` | Compiles to `dist/` |
 
 Stop the database with `docker compose down`. Adding `-v` also **permanently deletes** its data.
+
+## Project site
+
+`site/` contains the page that explains this project. It is a static React page, published on GitHub Pages and unrelated to AWS (ADR-015). Run from the repository root:
+
+```powershell
+npm ci --prefix site
+```
+
+```powershell
+npm run dev --prefix site
+```
+
+Open the address that it prints. `npm test --prefix site` checks that the page still agrees with the documentation. Text is in `site/src/content`.
 
 ## Run in Docker
 
